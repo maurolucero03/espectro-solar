@@ -75,7 +75,7 @@ function beam(e,a){ // irradiancia directa normal despejada, W/m²: (frente - ho
 }
 
 // ---- Estado
-const SAVE=['cmp','lim','ft','tan','area','face','dose','ui','mg','bed'];
+const SAVE=['cmp','lim','ft','tan','area','face','dose','ui','mg','bed','wake'];
 const cities=[...C.map(c=>({name:c[0],lat:c[1],lon:c[2],alt:c[3],tz:c[4]})),...store.get('solar-ciudades',[])];
 let P=cities[0],W=null,cond=null,D=[],DS=[],DR=null,today=localDay(P.tz),view='hoy';
 {const s=store.get('solar2',{});for(const i of SAVE)if(i in s)$(i).value=s[i];P=cities.find(c=>c.name===s.city)||P}
@@ -165,6 +165,25 @@ function moments(){
   $('sun').textContent=[s.up!=null&&'Amanecer '+hm(s.up),'mediodía solar '+hm(s.top),s.dn!=null&&'atardecer '+hm(s.dn)].filter(Boolean).join(' · ');
 }
 
+// Reloj circadiano: mediodía arriba, medianoche abajo
+const tm=(i,d)=>{const[h,m]=($(i).value||d).split(':').map(Number);return h*60+m},mod=t=>(t%1440+1440)%1440;
+let sel=null;
+const hTimes=h=>[h.a,h.p,h.b].map(([k,m])=>mod(m+(k==='w'?tm('wake','07:30'):tm('bed','23:30'))));
+function clock(){
+  const pt=(t,r)=>{const a=(t-720)/1440*2*Math.PI;return[200+r*Math.sin(a),200-r*Math.cos(a)].map(x=>x.toFixed(1)).join(' ')};
+  const arc=(a,b,r,c,w,x='')=>{const d=mod(b-a)||1439;return`<path d="M${pt(a,r)}A${r} ${r} 0 ${d>720?1:0} 1 ${pt(a+d,r)}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`};
+  const s=D.sun,now=localDay(P.tz).min,bed=tm('bed','23:30'),wake=tm('wake','07:30');$('bed2').value=$('bed').value;
+  const day=s.up!=null&&s.dn!=null?[s.up,s.dn]:null,polar=sunPos(Date.now(),P.lat,P.lon)>0;
+  let o=`<circle cx="200" cy="200" r="168" fill="none" stroke="${!day&&polar?'#ffcf24':'#1b2350'}" stroke-width="16"/>`+(day?arc(day[0],day[1],168,'#ffcf24',16):'')+arc(bed,wake,152,'var(--mut)',5);
+  for(let h=0;h<24;h+=3)o+=`<text x="${pt(h*60,188).split(' ')[0]}" y="${+pt(h*60,188).split(' ')[1]+5}" text-anchor="middle">${h}</text>`;
+  const st=Math.min(13,92/Math.max(1,HORM.length));
+  HORM.forEach((h,i)=>{const[a,p,b]=hTimes(h),r=139-i*st,dim=sel!=null&&sel!==i?'opacity=".18"':'';o+=`<circle cx="200" cy="200" r="${r}" fill="none" stroke="var(--line)" stroke-width="1"/><g ${dim}>${[[0,.3],[.3,.45],[.6,.75]].map(([k,op])=>arc(mod(a+mod(p-a)*k),mod(b-mod(b-p)*k),r,`var(--c${i%8})`,Math.max(5,st-4),`stroke-linecap="round" opacity="${op}"`)).join('')}${`<circle cx="${pt(p,r).split(' ')[0]}" cy="${pt(p,r).split(' ')[1]}" r="${Math.max(3.5,st/2-1.5)}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`}</g>`});
+  o+=`<path d="M${pt(now,46)}L${pt(now,176)}" stroke="var(--ink)" stroke-width="2"/><circle cx="${pt(now,168).split(' ')[0]}" cy="${pt(now,168).split(' ')[1]}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="200" y="207" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--ink)">${hm(now)}</text>`;
+  $('ck').innerHTML=o;
+  $('hl').innerHTML=HORM.map((h,i)=>{const p=hTimes(h)[1];return`<li><button type="button" data-i="${i}" aria-pressed="${sel===i}"><i style="background:var(--c${i%8})"></i><strong>${esc(h.n)}</strong><b>~${hm(p)}</b><span>${esc(h.t)}</span></button>${sel===i?`<p class="s">${esc(h.d)} ${{reloj:'Sigue tu horario habitual y tarda días en correrse.',sueño:'Se corre con la hora en que dormís esa noche.',mixto:'Depende del sueño y de las comidas.'}[h.k]} Respaldo: ${h.f}. ${h.src.map((u,j)=>`<a href="${u}">Fuente ${j+1}</a>`).join(' · ')}</p>`:''}</li>`}).join('')+`<li class="s mut" style="padding:8px 6px">Anillo de afuera: amarillo, de día; azul, de noche. Línea gris: tu sueño. Círculo: el pico. Donde el color se apaga, el horario es aproximado.</li>`;
+  $('ho').innerHTML=HOUT.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('');
+}
+
 // ---- Cuentas de dosis
 const at=(D,t,k)=>{const i=clamp(t/5,0,287),a=Math.floor(i),b=Math.min(a+1,287);return D[a][k]+(D[b][k]-D[a][k])*(i-a)};
 const med=()=>num('ft',100,2000,350)*num('tan',1,3,1);
@@ -243,7 +262,7 @@ function simDraw(){
 }
 function simReset(){$('date').value=today.date;$('alt').value=P.alt;$('oz').value=Math.round((cond?.ozone||.3)*1000);$('cl').value=0;$('hm').value=60;$('aod').value='.1';$('t2').value=$('t').value}
 function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);D.sun=sunTimes();headline();render()}
-function render(){viewHoy();if(view==='tiempos')table();if(view==='simulador')simDraw()}
+function render(){viewHoy();if(view==='tiempos')table();if(view==='reloj')clock();if(view==='simulador')simDraw()}
 let run=0;
 async function load(jump=true){
   const id=++run;today=localDay(P.tz);save();fillCities();for(const e of document.querySelectorAll('.cn'))e.textContent=P.name;
@@ -255,7 +274,7 @@ async function load(jump=true){
   const w=await weather(P,today.date);if(id===run)apply(w);
   if(w?.live){$('ql').hidden=false;$('gps').hidden=!(navigator.geolocation&&!window.claude)}
 }
-function go(){const h=location.hash.slice(1);view=['hoy','simulador','graficos','tiempos','datos'].includes(h)?h:'hoy';
+function go(){const h=location.hash.slice(1);view=['hoy','simulador','reloj','graficos','tiempos','datos'].includes(h)?h:'hoy';
   for(const e of document.querySelectorAll('[data-v]'))e.hidden=e.dataset.v!==view;
   for(const a of $('nav').children)a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(D.length)render()}
 
@@ -270,9 +289,11 @@ $('gps').addEventListener('click',()=>navigator.geolocation.getCurrentPosition(p
 $('t').addEventListener('input',viewHoy);$('t2').addEventListener('input',simDraw);
 for(const i of['cl','hm','date','cmp','aod','alt','oz'])$(i).addEventListener('input',()=>{simCalc();save()});
 $('rs').addEventListener('click',()=>{simReset();simCalc()});
-for(const i of['ft','tan','area','dose','ui','lim','mg','bed'])$(i).addEventListener('input',()=>{save();headline();render()});
+for(const i of['ft','tan','area','dose','ui','lim','mg','bed','wake'])$(i).addEventListener('input',()=>{save();headline();render()});
 $('face').addEventListener('change',()=>{save();recompute();simCalc()});
 $('add').addEventListener('click',()=>{const m=Math.round(num('mins',1,600,15)),t=T(),s=session(D,t,m),l=store.get(LOG,{});(l[today.date]??=[]).push({t,m,ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui)});store.set(LOG,l);goal()});
+$('bed2').addEventListener('input',()=>{$('bed').value=$('bed2').value;save();render()});
+$('hl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;sel=sel===i?null:i;clock();$('hl').querySelector(`[data-i="${i}"]`).focus()}});
 $('ma').addEventListener('click',()=>{const l=store.get(MLOG,{});(l[today.date]??=[]).push(10);store.set(MLOG,l);moments()});
 $('mu').addEventListener('click',()=>{const l=store.get(MLOG,{});l[today.date]?.pop();store.set(MLOG,l);moments()});
 $('undo').addEventListener('click',()=>{const l=store.get(LOG,{});l[today.date]?.pop();store.set(LOG,l);goal()});
@@ -282,4 +303,4 @@ for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D.length)render()}});ro.observe(document.body);
 go();load();
-setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(view==='hoy'&&D.length)moments()},3e5);
+setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy')moments();if(view==='reloj')clock()}},3e5);
