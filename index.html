@@ -99,7 +99,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div><h3>Espectro</h3><p>Modelo SPECTRL2 de cielo despejado. Empieza en 300 nm, por eso el UVB no incluye de 280 a 300 nm. El índice UV lleva una corrección de 1,23. Con el sol a menos de 10° es menos confiable.</p></div>
 <div><h3>Nubes</h3><p>Entre 400 y 700 nm uso un ajuste medido bajo nubes. En UV e infrarrojo es una aproximación mía. Es un pronóstico de una zona amplia: una nube suelta sobre vos no aparece.</p></div>
 <div><h3>Infrarrojo en el cuerpo</h3><p>Se calcula lo que llega a la piel, no lo que se absorbe ni su efecto. No hay una dosis diaria establecida para salud: los 30 J/cm² son una meta de hábito que podés cambiar, y no está probado que más sea mejor. En "Caminando" se promedia la piel vertical mientras girás.</p></div>
-<div><h3>Horas en verde</h3><p>Se marcan cuando el cociente IR/UV supera 8,3, el promedio anual que da el modelo en Buenos Aires, despejado y de frente al sol. Es una referencia propia, no un umbral de salud. La altura de cada barra es cuánto infrarrojo llega.</p></div>
+<div><h3>Horas en verde</h3><p>Se marcan cuando el cociente IR/UV supera el promedio anual que da el modelo en Buenos Aires con cielo despejado: 8,3 de frente al sol, 6,3 caminando y 6 acostado. Es una referencia propia, no un umbral de salud. La altura de cada barra es cuánto infrarrojo llega.</p></div>
 <div><h3>Cuidado</h3><p>No mires el sol directamente, tampoco cuando está bajo. El infrarrojo no protege del daño del UV.</p></div>
 <p class="s">Fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> y <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> (pronóstico) · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4745411">Barolet, 2016 (IR-A y piel)</a> · <a href="https://dalspace.library.dal.ca/handle/10222/26393">Bartlett, 1998 (nubes)</a> · <a href="https://dminder.info/science">DMinder (dosis por tipo de piel)</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.9.3/reference/generated/pvlib.spectrum.spectrl2.html">SPECTRL2 en pvlib</a></p>
 </div></section>
@@ -321,7 +321,7 @@ function drawChart(id,k){
   const line=V=>{let d='',pen=0;D.forEach((r,j)=>{if(r.t<a||r.t>z||V[j]==null){pen=0;return}d+=(pen?'L':'M')+X(r.t).toFixed(1)+','+Y(V[j]).toFixed(1);pen=1});return d};
   let o=win.map(q=>`<rect x="${X(q[0])}" y="${top}" width="${X(q[1])-X(q[0])}" height="${b-top}" fill="#ffcf24" opacity=".35"/>`).join('');
   o+=`<path d="M${l} ${b}H${w}" stroke="var(--line)"/><text x="0" y="${top+7}">${n1(mx/1.05,mx<1?2:mx<10?1:0)}</text><text x="0" y="${b}">0</text><path d="${line(R)}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="${line(V)}" fill="none" stroke="var(--${c})" stroke-width="2"/>`;
-  if(k==='q'&&mx>QREF)o+=`<path d="M${l} ${Y(QREF)}H${w}" stroke="var(--gr)" stroke-width="1.5"/>`;
+  if(k==='q'&&mx>qref())o+=`<path d="M${l} ${Y(qref())}H${w}" stroke="var(--gr)" stroke-width="1.5"/>`;
   const st=w<500?240:120;for(let t=Math.ceil(a/st)*st;t<=z;t+=st)o+=`<text x="${X(t)}" y="104" text-anchor="middle">${hm(t)}</text>`;
   const t=T(),v=V[t/5];if(t>=a&&t<=z){o+=`<path d="M${X(t)} ${top}V${b}" stroke="var(--ink)"/>`;if(v!=null)o+=`<circle cx="${X(t)}" cy="${Y(v)}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`}
   s.innerHTML=o;s._t=px=>Math.round(clamp(a+(px-l)/(w-l-4)*(z-a),a,z)/5)*5;
@@ -329,16 +329,17 @@ function drawChart(id,k){
 }
 
 // Franja del día: alto = infrarrojo que llega; verde = IR/UV sobre el promedio, más intenso cuanto mayor
-const QREF=8.3,ratio=r=>r.e>=5?rat(r.ir,r.uv)??0:0,green=q=>clamp(.35+.65*Math.log(q/QREF)/Math.log(3),.35,1);
+// Promedio anual despejado en Buenos Aires según la posición de la piel
+const qref=()=>({0:6,1:8.3,2:6.3})[$('face').value]??8.3,ratio=r=>r.e>=5?rat(r.ir,r.uv)??0:0,green=q=>clamp(.35+.65*Math.log(q/qref())/Math.log(3),.35,1);
 function strip(){
   const s=$('st'),w=s.clientWidth;if(!w)return;
   const X=t=>8+t/1435*(w-16),mx=Math.max(1,...D.map(r=>r.ir)),bw=(w-16)/144;let o='';
-  for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>QREF?'gr':'line'})"${q>QREF?` opacity="${green(q).toFixed(2)}"`:''}/>`}
+  for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>qref()?'gr':'line'})"${q>qref()?` opacity="${green(q).toFixed(2)}"`:''}/>`}
   for(let t=0;t<1440;t+=w<500?360:180)o+=`<text x="${X(t)}" y="44" text-anchor="${t?'middle':'start'}">${hm(t)}</text>`;
   s.innerHTML=o;s._t=px=>Math.round(clamp((px-8)/(w-16)*1435,0,1435)/5)*5;
-  const R=[];let c=null;for(const r of D){if(ratio(r)>QREF)c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}
+  const R=[];let c=null;for(const r of D){if(ratio(r)>qref())c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}
   const L=R.filter(x=>x[1]-x[0]>=10).map(x=>hm(x[0])+' a '+hm(x[1]));
-  $('stn').textContent=(L.length?`En verde, IR/UV mayor a ${n1(QREF)}: ${L.join(' y ')}. `:`Hoy el IR/UV no supera ${n1(QREF)} en ningún momento. `)+'Barra más alta, más infrarrojo.';
+  $('stn').textContent=(L.length?`En verde, IR/UV mayor a ${n1(qref())}: ${L.join(' y ')}. `:`Hoy el IR/UV no supera ${n1(qref())} en ningún momento. `)+'Barra más alta, más infrarrojo.';
 }
 
 // ---- Cuentas de dosis
