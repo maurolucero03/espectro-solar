@@ -32,7 +32,10 @@ dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:23px;font-weight:600;li
 .pan{margin-top:16px}.pan h3{display:flex;justify-content:space-between;gap:12px;font-size:16px}.pan h3 span{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:4px 40px}
 .soft{background:var(--soft)}
-.goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}.goal svg{width:118px;height:118px}.goal svg text{font-size:24px;font-weight:700;fill:var(--ink)}
+#run{display:inline-block;background:#1d1708;color:#ffcf24;border-radius:99px;padding:6px 14px;margin:8px 0 2px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.fb{font-size:16px!important;position:relative;border:1px solid var(--mut);border-radius:9px;padding:9px 16px;min-height:44px;display:inline-flex!important;align-items:center;font-weight:600;cursor:pointer}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer}.fb:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+#sl,#al{list-style:none;padding:0;margin:8px 0 22px}#sl li,#al li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-bottom:1px solid var(--line);padding:10px 0}#sl span,#al span{grid-column:1;font-size:14px}#sl button,#al button{grid-column:2;grid-row:1/4;align-self:center}button:disabled{opacity:.5}
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,340px);gap:8px 22px;align-items:center}#ring{width:118px;height:118px}#ring text{font-size:24px;font-weight:700;fill:var(--ink)}
 #lv{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 8px}#lv li{border:1px solid var(--mut);border-radius:99px;padding:2px 11px;font-size:14px}#lv .on{background:var(--ir);border-color:var(--ir);color:light-dark(#fff,#1d0b08);font-weight:600}
 .mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px}.mom b{display:block;font-size:22px;line-height:1.2;margin:2px 0 4px;font-variant-numeric:tabular-nums}.mom p{margin:0 0 8px}progress{width:100%;height:8px;accent-color:var(--ir)}#nb.on{background:#1b2350;color:#fff7e0;border-radius:10px;padding:12px;margin:-12px}
 .rel{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;align-items:start}#ck{max-width:460px;margin:0 auto}#ck text{font-size:13px}#hl{list-style:none;padding:0;margin:0 0 12px}#hl button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;width:100%;height:auto;min-height:44px;padding:8px 6px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400}#hl i{width:14px;height:14px;border-radius:4px}#hl b{font-variant-numeric:tabular-nums}#hl span{grid-column:2/4;font-size:14px;color:var(--mut)}#hl [aria-pressed=true]{background:var(--soft)}#hl p{margin:4px 6px 10px}
@@ -44,14 +47,14 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 td i{display:block;height:7px;border-radius:0 4px 4px 0;margin-top:3px}
 summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 .plot dl{grid-template-columns:repeat(4,1fr)}
-@media(max-width:760px){.rel{grid-template-columns:minmax(0,1fr)}.sim{grid-template-columns:minmax(0,1fr);gap:10px}.plot{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}.ctl{grid-template-columns:1fr 1fr}.plot dl{grid-template-columns:repeat(4,1fr);gap:4px 8px}.plot dd{font-size:18px}.plot dt{font-size:13px}table{font-size:14px}}
+@media(max-width:760px){.goal{grid-template-columns:auto minmax(0,1fr)}#b7{grid-column:1/3}.rel{grid-template-columns:minmax(0,1fr)}.sim{grid-template-columns:minmax(0,1fr);gap:10px}.plot{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}.ctl{grid-template-columns:1fr 1fr}.plot dl{grid-template-columns:repeat(4,1fr);gap:4px 8px}.plot dd{font-size:18px}.plot dt{font-size:13px}table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
 <header class="band" id="hd"><div class="in">
-<nav id="nav" aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#simulador">Simulador</a><a href="#reloj">Reloj</a><a href="#graficos">Gráficos</a><a href="#tiempos">Tiempos y piel</a><a href="#datos">Datos</a></nav>
+<nav id="nav" aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#sesiones">Sesiones</a><a href="#simulador">Simulador</a><a href="#reloj">Reloj</a><a href="#graficos">Gráficos</a><a href="#tiempos">Tiempos y piel</a><a href="#datos">Datos</a></nav><a id="run" href="#sesiones" hidden></a>
 <div data-v="hoy"><h1 id="h">Hoy</h1><p id="sub" style="margin:0"></p>
 <div class="bar"><label>Ciudad<select id="city"></select></label><label id="ql" hidden>Buscar otra ciudad<input id="q" type="search" autocomplete="off" placeholder="Ej.: Tandil"></label><button id="gps" type="button" hidden>Usar mi ubicación</button></div><div id="res"></div></div>
-<h1 data-v="simulador">Probá otro cielo</h1><h1 data-v="reloj">Tu reloj de 24 horas</h1><h1 data-v="graficos">El día en gráficos</h1><h1 data-v="tiempos">Tiempos según tu piel</h1><h1 data-v="datos">De dónde sale cada número</h1>
+<h1 data-v="simulador">Probá otro cielo</h1><h1 data-v="sesiones">Tus sesiones al sol</h1><h1 data-v="reloj">Tu reloj de 24 horas</h1><h1 data-v="graficos">El día en gráficos</h1><h1 data-v="tiempos">Tiempos según tu piel</h1><h1 data-v="datos">De dónde sale cada número</h1>
 </div></header>
 
 <main>
@@ -65,9 +68,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <p class="s mut" id="spn" style="margin:4px 0 0"></p><dl id="k"></dl>
 </div></section>
 <section class="band soft"><div class="in goal"><svg id="ring" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de infrarrojo"></svg>
-<div><h2 id="gh"></h2><ul id="lv"></ul><p id="gp" class="s"></p><p id="wk" class="s"></p><div class="act"><label>Minutos al sol<input type="number" id="mins" min="1" max="600" value="15"></label><button class="go" id="add" type="button">Sumar</button><button id="undo" type="button">Deshacer</button></div><p class="s mut" style="margin:8px 0 0">Es una meta de hábito: la dosis óptima se desconoce. Se cambia en Tiempos y piel.</p></div></div></section>
+<div><h2 id="gh"></h2><ul id="lv"></ul><p id="gp" class="s"></p><p id="wk" class="s"></p><p class="s mut" style="margin:0">Meta de hábito: la dosis óptima se desconoce.</p></div><svg id="b7" height="96" role="img" aria-label="Infrarrojo de los últimos 7 días contra tu meta"></svg></div></section>
 <section class="band"><div class="in"><h2>Momentos de hoy</h2><div class="mom">
-<div><h3>Luz de mañana</h3><b id="mm"></b><progress id="mp" max="30" value="0" aria-label="Avance de la luz de mañana"></progress><p class="s" id="mn"></p><div class="act"><button id="ma" type="button">Sumar 10 min</button><button id="mu" type="button">Deshacer</button></div></div>
+<div><h3>Luz de mañana</h3><b id="mm"></b><progress id="mp" max="30" value="0" aria-label="Avance de la luz de mañana"></progress><p class="s" id="mn"></p></div>
 <div><h3>Vitamina D</h3><b id="dm"></b><p class="s" id="dn"></p></div>
 <div><h3>Bronceado</h3><b id="bm"></b><p class="s" id="bn"></p></div>
 <div id="nb"><h3>Noche</h3><b id="nm"></b><p class="s" id="nn"></p></div></div></div></section>
@@ -87,8 +90,23 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <input type="range" id="t2" min="0" max="1435" step="5" aria-label="Hora del día simulada">
 <svg id="sp2" role="img" aria-label="Espectro simulado"></svg><p class="s mut" id="spn2" style="margin:4px 0 0"></p><dl id="k2"></dl></div></div></section>
 
+<div data-v="sesiones"><section class="band soft"><div class="in">
+<div id="sask"><h2>¿Empieza ahora o ya fue?</h2><div class="act"><button class="go" id="s0" type="button">Empiezo ahora</button><button id="s1" type="button">Ya fue</button></div></div>
+<div id="slive" hidden><h2>Sesión en curso</h2><span class="time" id="lc"></span><div id="ls"></div><div class="act" style="margin-top:14px"><button class="go" id="lend" type="button">Terminar</button><button id="lno" type="button">Descartar</button></div><p class="s mut" style="margin-top:8px">Podés cerrar la app: el tiempo sigue corriendo.</p></div>
+<form id="sform" hidden><h2>Revisá y guardá</h2><div class="grid"><label>Fecha<input type="date" id="sd" required></label><label>Empezó a las<input type="time" id="st0" required></label><label>Minutos<input type="number" id="sm" min="1" max="720" required></label>
+<label>Posición<select id="sf"><option value="1">De frente al sol</option><option value="0">Acostado</option><option value="2">Caminando</option></select></label><label>Piel expuesta<select id="sa"><option value=".1">Cara y manos</option><option value=".25" selected>Con remera y short</option><option value=".5">Sin remera</option><option value=".8">Traje de baño</option></select></label><label>Protector solar<select id="sp0"><option value="0">No</option><option value="1">Sí</option></select></label></div>
+<div id="sr" aria-live="polite"></div><div class="act" style="margin-top:14px"><button class="go" id="sok" type="submit">Guardar sesión</button><button id="sno" type="button">Cancelar</button></div></form>
+</div></section>
+<section class="band"><div class="in"><h2>Últimos 14 días</h2><svg id="b14" height="96" role="img" aria-label="Infrarrojo de los últimos 14 días contra tu meta"></svg><p class="s mut">Infrarrojo por día, en J/cm². Línea punteada: tu meta.</p>
+<h2>Vitamina D en sangre</h2><span class="time" id="bv"></span><p class="s" id="bsn"></p><p class="s mut">Es una estimación, no reemplaza un análisis.</p>
+<ul id="al"></ul><details id="adet"><summary>Cargar una analítica</summary><form id="af"><div class="grid"><label>Fecha<input type="date" id="ad" required></label><label>25-hidroxivitamina D<input type="number" id="av" min="2" max="500" step="any" required></label><label>Unidad<select id="au"><option value="ng">ng/mL</option><option value="nmol">nmol/L</option></select></label></div><p class="s" id="ae" role="alert"></p><div class="act"><button class="go" type="submit">Guardar analítica</button></div></form></details>
+<div class="grid" style="margin-bottom:26px"><label>Suplemento, UI por día<input type="number" id="sup" min="0" max="10000" step="100" value="0"></label></div>
+<h2>Sesiones guardadas</h2>
+<button id="back" type="button" hidden>Deshacer el borrado</button><ul id="sl"></ul>
+<div id="bk"><h3>Respaldo</h3><p class="s mut">Las sesiones se guardan solo en este navegador. Si borrás sus datos, se pierden.</p><div class="act"><button id="exp" type="button">Descargar respaldo</button><label class="fb">Cargar respaldo<input type="file" id="imp" accept=".json,application/json"></label></div><p class="s" id="imn" aria-live="polite"></p></div></div></section></div>
+
 <section class="band" data-v="reloj"><div class="in rel"><svg id="ck" viewBox="0 0 400 400" role="img" aria-label="Reloj de 24 horas con el sol, el sueño y las hormonas"></svg>
-<div><div class="grid" style="margin-top:0"><label>Me despierto a las<input type="time" id="wake" value="07:30"></label><label>Me duermo a las<input type="time" id="bed2"></label></div>
+<div><div class="grid" style="margin-top:0"><label>Me despierto a las<input type="time" id="wake" value="07:30"></label><label>Me duermo a las<input type="time" id="bed" value="23:30"></label></div>
 <ul id="hl"></ul><p class="s mut">Son horarios típicos de estudios, no una medición tuya. Poné tu horario habitual de sueño. Tocá una hormona para ver el detalle y las fuentes.</p><details><summary>Cuáles dejamos afuera y por qué</summary><ul id="ho" class="s" style="padding-left:18px"></ul></details></div></div></section>
 
 <section class="band" data-v="graficos"><div class="in"><p class="mut">Datos de hoy en <span class="cn"></span>. Pasá el dedo o el mouse para cambiar la hora. Línea punteada: cielo despejado.</p>
@@ -102,7 +120,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <label>Objetivo de IR-A (J/cm²)<input type="number" id="dose" min="1" max="500" value="30"></label>
 <label>Objetivo de vitamina D (UI)<input type="number" id="ui" min="100" max="50000" step="100" value="8000"></label>
 <label>Luz de mañana (min)<input type="number" id="mg" min="5" max="180" value="30"></label>
-<label>Me duermo a las<input type="time" id="bed" value="23:30"></label></div>
+</div>
 <p class="mut" id="tn"></p>
 <table><thead><tr><th>Salida</th><th>Minutos para el IR</th><th>Minutos para la vitamina D</th><th>UV de la sesión de IR, sobre lo que enrojece tu piel</th></tr></thead><tbody id="tb"></tbody></table>
 <p class="s mut" style="margin-top:12px">Las UI son una estimación gruesa: parten de que un cuarto de la dosis que enrojece, en un cuarto del cuerpo, da unas 1000 UI. La piel frena la producción en sesiones largas, y eso no está calculado. El efecto del bronceado es una aproximación mía.</p></div></section>
@@ -116,6 +134,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div><h3>Horas en verde</h3><p>Se marcan cuando el cociente IR/UV supera el promedio anual que da el modelo en Buenos Aires con cielo despejado: 8,3 de frente al sol, 6,3 caminando y 6 acostado. Es una referencia propia, no un umbral de salud. La altura de cada barra es cuánto infrarrojo llega.</p></div>
 <div><h3>Vitamina D y bronceado</h3><p>La franja de vitamina D es la de más UVB, que cae cerca del mediodía solar si no hay nubes. Con una sesión corta ahí juntás más con <a href="https://pubmed.ncbi.nlm.nih.gov/26547141/">menos UVA</a>. Para broncearse no hay una hora óptima probada: el UVA <a href="https://pubs.rsc.org/en/content/articlehtml/2013/pp/c2pp25152c">oscurece rápido y dura poco</a>; el color que dura aparece a los días. La franja gradual, con índice UV de 3 a 5, es criterio mío.</p></div>
 <div><h3>Mañana y noche</h3><p>En <a href="https://www.psypost.org/morning-sunlight-shifts-sleep-cycles-earlier-and-boosts-quality/">1.762 personas</a>, más sol antes de las 10 se asoció con dormirse más temprano. No prueba que una cosa cause la otra. Los 30 minutos y las 3 horas antes de dormir son metas de hábito.</p></div>
+<div><h3>Sesiones</h3><p>Cada una se calcula minuto a minuto con el sol y las nubes de esa hora y lugar, hasta 90 días atrás. Con protector solar cuento un 40 % del UV, un valor aproximado mío, y todo el infrarrojo. Los minutos antes de las 10 suman solos a la luz de mañana.</p></div>
+<div><h3>Vitamina D en sangre</h3><p>Sale del modelo de <a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0007114512005466">Diffey 2013</a>, hecho para adultos blancos británicos, con ajustes propios por tipo de piel y un tope por sesión. No usa las UI de las sesiones: esa regla da unas 5 veces menos que este modelo. La analítica queda solo en tu navegador.</p></div>
 <div><h3>Cuidado</h3><p>No mires el sol directamente, tampoco cuando está bajo. El infrarrojo no protege del daño del UV.</p></div>
 <p class="s">Fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> y <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> (pronóstico) · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4745411">Barolet, 2016 (IR-A y piel)</a> · <a href="https://dalspace.library.dal.ca/handle/10222/26393">Bartlett, 1998 (nubes)</a> · <a href="https://dminder.info/science">DMinder (dosis por tipo de piel)</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.9.3/reference/generated/pvlib.spectrum.spectrl2.html">SPECTRL2 en pvlib</a></p>
 </div></section>
@@ -231,6 +251,38 @@ const HORM=[
 ];
 const HOUT=[["Grelina", "La mueven sobre todo las comidas. En laboratorio, la forma activa fue 15 % más alta a la tarde-noche que a la mañana en ayunas; otra revisión no ve efecto de la hora.", ["https://scholarlypublications.universiteitleiden.nl/access/item:3630327/download", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5995632/"]], ["Insulina", "En la vida diaria sube con cada comida. Con glucosa constante, la secreción es máxima entre las 12 y las 18, pero a la mañana se responde mejor a la glucosa.", ["https://pmc.ncbi.nlm.nih.gov/articles/PMC5995632/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4418873"]], ["Serotonina", "No hay una hora de pico establecida. En el cerebro parece seguir más a la luz del día que al reloj (101 varones, leído en un resumen).", ["https://www.yourhealthbase.com/database/a134e.htm"]], ["Endorfinas", "La beta-endorfina en sangre es más alta a la mañana y más baja a la noche, como el cortisol, pero en 6 personas y sin hora precisa. Seis sesiones de UVA no la subieron.", ["https://karger.com/hrp/article-abstract/17/3/147/364662/Simultaneous-Circadian-Variations-of-Plasma-ACTH?redirectedFrom=fulltext", "https://pubmed.ncbi.nlm.nih.gov/12452872/"]], ["Estrógeno y progesterona", "Las marca sobre todo el ciclo menstrual; no las busqué.", []]];
 
+// Estimación de 25(OH)D en sangre desde sesiones de sol. Basado en Diffey 2013 (Br J Nutr, S0007114512005466).
+// Unidad interna nmol/L (ng/mL = nmol/L / 2,496). El modelo se hizo para adultos blancos británicos.
+// Uso: vitDSangre({hoy, analitica:{dia,valor}|null, sesiones:[{dia, sed, area, med}], suplementoUI, dietaUg})
+//   dia = número de día (entero, p. ej. Date/864e5); sed = SED de la sesión; area = fracción de piel (0-1); med = dosis que enrojece, en J/m².
+const VD={A:.18,S:.023,f:.15,b:25,g:250,a:.6,ao:1.5};
+const vdPool=(t,b,up)=>t<0?0:(1-VD.f)*2**(-t/b)+VD.f*2**(-t/VD.g)-2**(-t/up);
+// Una analítica se reparte entre reserva corta y larga como en el equilibrio del modelo.
+const vdBase=(t,b)=>{const c=(1-VD.f)*b,l=VD.f*VD.g;return(c*2**(-t/b)+l*2**(-t/VD.g))/(c+l)};
+function vdRun(o,c0,d0,k,b){
+  const dosis=[],n=o.hoy-d0;let C=c0;
+  const calc=(T)=>{let v=c0*vdBase(T,b);for(const x of dosis)if(T>=x.t)v+=x.uv*vdPool(T-x.t+.5,b,VD.a)+x.or*vdPool(T-x.t+.5,b,VD.ao);return v};
+  for(let T=0;T<=n;T++){
+    const F=Math.exp(-.01*C);let sp=0;
+    for(const s of o.sesiones)if(s.dia===d0+T){
+      const m=s.med/100,ef=Math.min(s.sed,m)*2.5/m; // tope en 1 MED; se escala a piel tipo II (supuesto propio)
+      sp+=ef*Math.min(100,s.area*100)*(k>1&&s.area<.15?2:1); // con poca piel el modelo subestima (Bogh 2011): se abre el máximo
+    }
+    dosis.push({t:T,uv:VD.A*k*sp*F,or:VD.S*((o.suplementoUI||0)/40+(o.dietaUg??4))*F});
+    C=calc(T);
+  }
+  return C;
+}
+function vitDSangre(o){
+  const L=o.analitica,ses=o.sesiones,d1=ses.length?Math.min(...ses.map(s=>s.dia)):o.hoy;
+  const d0=L?L.dia:d1,dias=o.hoy-d0;
+  // k: incertidumbre del efecto del UV; b: vida media corta (15 a 25 días según el estudio)
+  const v0=L?[L.valor*.9,L.valor,L.valor*1.1]:(o.inicio||[25,50,90]); // sin analítica: punto de partida supuesto
+  const r=[[v0[0],.35,15],[v0[1],1,25],[v0[2],2,25]].map(([c,k,b])=>vdRun(o,c,d0,k,b));
+  return{nmol:{min:r[0],medio:r[1],max:r[2]},ng:{min:r[0]/2.496,medio:r[1]/2.496,max:r[2]/2.496},dias,conAnalitica:!!L,listo:L?true:dias>=30};
+}
+if(typeof module!=='undefined')module.exports={vitDSangre,vdRun,VD};
+
 const $=i=>document.getElementById(i),n1=(x,d=1)=>x.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=(i,a,b,d)=>{const v=parseFloat($(i).value);return Number.isFinite(v)?clamp(v,a,b):d};
@@ -267,7 +319,7 @@ function pw(T,rh){const K=T+273.15,th=K/273.15;return Math.max(.1,.1*(.4976+1.52
 async function getJSON(u){const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}}
 let snap=null;
 async function weather(P,date){ // -> {uv,uvc,aod,(temp,rh,cc,ghi,dni)} del día, 24 horas, o null
-  const ll=`latitude=${P.lat}&longitude=${P.lon}&timezone=auto&forecast_days=2`,out={live:false};
+  const ll=`latitude=${P.lat}&longitude=${P.lon}&timezone=auto&${date<localDay(P.tz).date?`start_date=${date}&end_date=${dayAdd(date,1)}`:'forecast_days=2'}`,out={live:false};
   const day=(h,k)=>{const i=h.time.indexOf(date+'T00:00');return i<0||!h[k]?null:h[k].slice(i,i+25)};
   const[a,w]=await Promise.allSettled([getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?${ll}&hourly=uv_index,uv_index_clear_sky,aerosol_optical_depth`),getJSON(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=temperature_2m,relative_humidity_2m,cloud_cover,shortwave_radiation,direct_normal_irradiance`)]);
   if(a.value?.hourly){const h=a.value.hourly;Object.assign(out,{live:true,uv:day(h,'uv_index'),uvc:day(h,'uv_index_clear_sky'),aod:day(h,'aerosol_optical_depth')})}
@@ -308,7 +360,7 @@ function beam(e,a){ // irradiancia directa normal despejada, W/m²: (frente - ho
 }
 
 // ---- Estado
-const SAVE=['cmp','lim','ft','tan','area','face','dose','ui','mg','bed','wake'];
+const SAVE=['cmp','lim','ft','tan','area','face','dose','ui','mg','bed','wake','sup'];
 const cities=[...C.map(c=>({name:c[0],lat:c[1],lon:c[2],alt:c[3],tz:c[4]})),...store.get('solar-ciudades',[])];
 let P=cities[0],W=null,cond=null,D=[],DS=[],DR=null,today=localDay(P.tz),view='hoy';
 {const s=store.get('solar2',{});for(const i of SAVE)if(i in s)$(i).value=s[i];P=cities.find(c=>c.name===s.city)||P}
@@ -381,10 +433,9 @@ function sunTimes(){
 }
 // Franjas de 15 minutos o más que cumplen una condición
 function spans(ok){const R=[];let c=null;for(const r of D){if(ok(r))c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}return R.filter(x=>x[1]-x[0]>=15).map(x=>hm(x[0])+' a '+hm(x[1]))}
-const MLOG='solar-manana';
 function moments(){
-  const g=num('mg',5,180,30),l=store.get(MLOG,{}),m=(l[today.date]||[]).reduce((a,x)=>a+x,0),now=localDay(P.tz).min,s=D.sun;
-  $('mm').textContent=m>=g?`✓ ${m} minutos`:`${m} de ${g} minutos`;$('mp').max=g;$('mp').value=Math.min(m,g);$('mu').hidden=!m;
+  const g=num('mg',5,180,30),m=Math.round(morning(today.date)),now=localDay(P.tz).min,s=D.sun;
+  $('mm').textContent=m>=g?`✓ ${m} minutos`:`${m} de ${g} minutos`;$('mp').max=g;$('mp').value=Math.min(m,g);
   $('mn').textContent=m>=g?'Meta cumplida.':`Salí antes de las 10:00, aunque esté nublado.${now>=600?' Mañana tenés otra oportunidad.':''}`;
   const b=D.reduce((a,r)=>r.uvb>a.uvb?r:a),v=D.reduce((a,r)=>r.uva+r.uvb>a.uva+a.uvb?r:a),mu=Math.max(...D.map(r=>r.uvi));
   if(mu<1){$('dm').textContent=$('bm').textContent='Hoy no hay buen momento';$('dn').textContent=$('bn').textContent=`El índice UV llega apenas a ${n1(mu)}.`}
@@ -405,7 +456,7 @@ const hTimes=h=>[h.a,h.p,h.b].map(([k,m])=>mod(m+(k==='w'?tm('wake','07:30'):tm(
 function clock(){
   const pt=(t,r)=>{const a=(t-720)/1440*2*Math.PI;return[200+r*Math.sin(a),200-r*Math.cos(a)].map(x=>x.toFixed(1)).join(' ')};
   const arc=(a,b,r,c,w,x='')=>{const d=mod(b-a)||1439;return`<path d="M${pt(a,r)}A${r} ${r} 0 ${d>720?1:0} 1 ${pt(a+d,r)}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`};
-  const s=D.sun,now=localDay(P.tz).min,bed=tm('bed','23:30'),wake=tm('wake','07:30');$('bed2').value=$('bed').value;
+  const s=D.sun,now=localDay(P.tz).min,bed=tm('bed','23:30'),wake=tm('wake','07:30');
   const day=s.up!=null&&s.dn!=null?[s.up,s.dn]:null,polar=sunPos(Date.now(),P.lat,P.lon)>0;
   let o=`<circle cx="200" cy="200" r="168" fill="none" stroke="${!day&&polar?'#ffcf24':'#1b2350'}" stroke-width="16"/>`+(day?arc(day[0],day[1],168,'#ffcf24',16):'')+arc(bed,wake,152,'var(--mut)',5);
   for(let h=0;h<24;h+=3)o+=`<text x="${pt(h*60,188).split(' ')[0]}" y="${+pt(h*60,188).split(' ')[1]+5}" text-anchor="middle">${h}</text>`;
@@ -421,7 +472,7 @@ function clock(){
 const at=(D,t,k)=>{const i=clamp(t/5,0,287),a=Math.floor(i),b=Math.min(a+1,287);return D[a][k]+(D[b][k]-D[a][k])*(i-a)};
 const med=()=>num('ft',100,2000,350)*num('tan',1,3,1);
 // UI: 1/4 de la dosis eritémica mínima en 1/4 del cuerpo ≈ 1000 UI (regla de Holick); se corrige por el UVB relativo.
-const uiMin=(D,t)=>{const er=at(D,t,'ery'),ub=at(D,t,'uvb');if(er<=0)return 0;return er*60/med()*16000*num('area',.05,1,.25)*clamp(ub*10/er/UREF,0,1.1)};
+const uiMin=(D,t,area=num('area',.05,1,.25),mm=med())=>{const er=at(D,t,'ery'),ub=at(D,t,'uvb');if(er<=0)return 0;return er*60/mm*16000*area*clamp(ub*10/er/UREF,0,1.1)};
 const UREF=(S=>band(S,300,315)/(1.23*band(S,300,400,eryth)))(spectrum(60,{alt:0,ozone:.3,water:1.5,aod:.1,doy:80,facing:false}));
 function session(D,t,m){let ir=0,uv=0,ui=0;for(let j=0;j<m&&t+j<1435;j++){ir+=at(D,t+j,'ir')*.06;uv+=at(D,t+j,'ery')*60;ui+=uiMin(D,t+j)}return{ir,uv,ui}}
 function minsTo(D,t,goal,f){let s=0,m=0;while(s<goal){if(t+m>=1435||at(D,t+m,'e')<=0)return null;s+=f(D,t+m);m++}return m}
@@ -439,18 +490,86 @@ function viewHoy(){
     strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal();moments()}
   if(view==='graficos')ALL.forEach(k=>drawChart('g'+k,k));
 }
-const LOG='solar-registro';
+// ---- Sesiones: se guardan los datos de entrada y el resultado, para poder recalcular
+const SES='solar-sesiones',VIVO='solar-en-curso',MLOG='solar-manana';
+const sesiones=()=>store.get(SES,[]);
+{ // pasa el registro viejo (minutos sueltos) al formato de sesiones, una sola vez
+  const old=store.get('solar-registro',null);
+  if(old){const S=sesiones();for(const[d,L]of Object.entries(old))for(const x of L)S.push({id:'v'+d+x.t+'-'+S.length,date:d,t:x.t,m:x.m,ir:x.ir,uv:x.uv||0,ui:x.ui,wx:'viejo'});store.set(SES,S);try{localStorage.removeItem('solar-registro')}catch{}}
+}
+const dayAdd=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*864e5).toISOString().slice(0,10);
+const total=(d,S=sesiones())=>S.filter(x=>x.date===d).reduce((a,x)=>({ir:a.ir+x.ir,uv:a.uv+x.uv,ui:a.ui+x.ui,m:a.m+x.m,n:a.n+1}),{ir:0,uv:0,ui:0,m:0,n:0});
+const morning=d=>sesiones().filter(x=>x.date===d).reduce((a,x)=>a+clamp(600-x.t,0,x.m),0)+(store.get(MLOG,{})[d]||[]).reduce((a,x)=>a+x,0);
+const fecha=(d,o={weekday:'short',day:'numeric',month:'numeric'})=>new Date(d+'T00:00Z').toLocaleDateString('es-AR',{...o,timeZone:'UTC'});
+function bars(id,n){
+  const g=num('dose',1,500,30),S=sesiones(),w=$(id).clientWidth;if(!w)return;
+  const V=[...Array(n)].map((_,i)=>{const d=dayAdd(today.date,i-n+1);return{d,v:total(d,S).ir}}),mx=Math.max(g*1.15,...V.map(x=>x.v)),bw=w/n,Y=v=>78-v/mx*62;
+  $(id).innerHTML=V.map((x,i)=>`<g><title>${fecha(x.d)}: ${n1(x.v)} J/cm²</title><rect x="${i*bw}" y="0" width="${bw}" height="96" fill="transparent"/>${x.v?`<rect x="${i*bw+bw*.18}" y="${Y(x.v)}" width="${bw*.64}" height="${78-Y(x.v)}" rx="3" fill="var(--ir)" opacity="${x.v>=g?1:.5}"/><text x="${(i+.5)*bw}" y="${Y(x.v)-3}" text-anchor="middle">${n1(x.v,0)}</text>`:''}<text x="${(i+.5)*bw}" y="94" text-anchor="middle" ${i===n-1?'style="fill:var(--ink);font-weight:700"':''}>${n>7&&(n-1-i)%2?'':i===n-1?'hoy':fecha(x.d,n>7?{day:'numeric'}:{weekday:'short'})}</text></g>`).join('')+`<path d="M0 78H${w}" stroke="var(--mut)"/><path d="M0 ${Y(g)}H${w}" stroke="var(--ink)" stroke-dasharray="3 4"/>`;
+}
 function goal(){
-  const g=num('dose',1,500,30),log=store.get(LOG,{}),L=log[today.date]||[],s=L.reduce((a,x)=>a+x.ir,0),ui=L.reduce((a,x)=>a+x.ui,0),k=clamp(s/g,0,1),t=T();
+  const S=sesiones(),g=num('dose',1,500,30),h=total(today.date,S),s=h.ir,k=clamp(s/g,0,1),t=T();
   $('ring').innerHTML=`<circle cx="59" cy="59" r="49" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="59" cy="59" r="49" fill="none" stroke="var(--ir)" stroke-width="13" pathLength="100" stroke-dasharray="${k*100} 100" transform="rotate(-90 59 59)"/><text x="59" y="67" text-anchor="middle">${Math.round(s/g*100)} %</text>`;
   $('gh').textContent=`${n1(s,0)} de ${n1(g,0)} J/cm² de infrarrojo hoy`;
-  const m=s<g?minsTo(D,t,g-s,irMin):0,uv=L.reduce((a,x)=>a+(x.uv||0),0)/100;
-  const met=k=>(log[k]||[]).reduce((a,x)=>a+x.ir,0)>=g,d0=Date.parse(today.date+'T00:00Z');
-  const wk=[...Array(7)].map((_,i)=>met(new Date(d0-(6-i)*864e5).toISOString().slice(0,10))),ok=wk.filter(Boolean).length;
+  const m=s<g?minsTo(D,t,g-s,irMin):0;
   $('lv').innerHTML=[['Arranque',.5],['Meta',1],['Extra',2]].map(([n,f])=>`<li class="${s>=g*f?'on':''}">${s>=g*f?'✓ ':''}${n} ${n1(g*f,0)}</li>`).join('');
-  $('wk').textContent=`Últimos 7 días: ${ok} de 5 cumplidos${ok>=5?', semana lograda':''}.`;
-  $('gp').textContent=(s>=g?'Objetivo cumplido. ':m?`Saliendo a las ${hm(t)} te ${m==1?'falta 1 minuto':`faltan ${m} minutos`} al sol. `:`Saliendo a las ${hm(t)} no llegás antes de que se vaya el sol. `)+(L.length?`UV sumado: ${n1(uv,2)} SED. Vitamina D estimada: ${n1(ui,0)} UI. `:'');
-  $('undo').hidden=!L.length;
+  $('gp').textContent=(s>=g?'Objetivo cumplido. ':m?`Saliendo a las ${hm(t)} te ${m==1?'falta 1 minuto':`faltan ${m} minutos`} al sol. `:`Saliendo a las ${hm(t)} no llegás antes de que se vaya el sol. `)+(h.n?`Hoy sumaste ${n1(h.uv/100,2)} SED de UV y unas ${n1(h.ui,0)} UI.`:'');
+  const wk=[...Array(7)].map((_,i)=>total(dayAdd(today.date,i-6),S).ir),ok=wk.filter(v=>v>=g).length;
+  const seven=[...Array(7)].map((_,i)=>total(dayAdd(today.date,i-7),S).ir),av=seven.reduce((a,x)=>a+x,0)/7;
+  let st=0,d=wk[6]>=g?today.date:dayAdd(today.date,-1);while(total(d,S).ir>=g){st++;d=dayAdd(d,-1)}
+  $('wk').textContent=`Semana: ${ok} de 5 días cumplidos${ok>=5?', lograda':''}.${st>1?` Racha: ${st} días seguidos.`:''}${av?` Hoy vas ${s>=av?'por encima':'por debajo'} de tu promedio diario de la semana anterior (${n1(av,0)} J/cm²).`:''}`;
+  bars('b7',7);
+}
+const cache={};
+async function dayFor(date,face){ // el día calculado con el clima de esa fecha
+  const key=P.name+date;
+  if(date===today.date&&W)cache[key]={w:W,c:cond};
+  cache[key]??=await(async()=>{const w=await weather(P,date);return{w,c:conditions(P,date,w)}})();
+  const{w,c}=cache[key];if(!w)delete cache[key];
+  return{D:buildDay({...c,facing:{0:false,1:true,2:'walk'}[face]}),w};
+}
+const SCREEN=.4; // con protector: UV que llega a la piel, aproximado
+function sessionOf(D,x){let ir=0,uv=0,ui=0;for(let j=0;j<x.m&&x.t+j<1439;j++){ir+=at(D,x.t+j,'ir')*.06;uv+=at(D,x.t+j,'ery')*60;ui+=uiMin(D,x.t+j,x.area,x.med)}const k=x.fps?SCREEN:1;return{ir,uv:uv*k,ui:ui*k}}
+let draft=null,dr=0,live=null;
+const formIn=()=>{const[h,m]=($('st0').value||'12:00').split(':').map(Number);return{date:$('sd').value,t:h*60+m,m:Math.round(num('sm',1,720,20)),face:$('sf').value,area:+$('sa').value,fps:$('sp0').value==='1',ft:+$('ft').value,tan:+$('tan').value,med:med()}};
+async function preview(){
+  const id=++dr,x=formIn();draft=null;$('sok').disabled=true;
+  const now=localDay(P.tz);
+  if(!/^\d{4}-\d\d-\d\d$/.test(x.date)||x.date>now.date||(x.date===now.date&&x.t+x.m>now.min+1)){$('sr').innerHTML='<p>Esa sesión todavía no terminó. Revisá la fecha, la hora o los minutos.</p>';return}
+  if(x.date<dayAdd(now.date,-90)){$('sr').innerHTML='<p>Solo puedo buscar el cielo de los últimos 90 días.</p>';return}
+  $('sr').innerHTML='<p>Buscando el sol y las nubes de esa hora…</p>';
+  const{D:Q,w}=await dayFor(x.date,x.face);if(id!==dr)return;
+  const s=sessionOf(Q,x);draft={id:Date.now().toString(36),...x,city:P.name,lat:P.lat,lon:P.lon,alt:P.alt,ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui),wx:w?(w.live?'vivo':'guardado'):'despejado'};
+  $('sr').innerHTML=dose(draft)+(w?'':'<p class="s">No conseguí el clima de ese día: está calculado con cielo despejado, así que puede dar de más.</p>');$('sok').disabled=false;
+}
+const dose=x=>`<dl><div><dt>Infrarrojo</dt><dd>${n1(x.ir)} <small>J/cm²</small></dd></div><div><dt>UV</dt><dd>${n1(x.uv/100,2)} <small>SED</small></dd></div><div><dt>De lo que enrojece tu piel</dt><dd>${n1(x.uv/(x.med||med())*100,0)} <small>%</small></dd></div><div><dt>Vitamina D</dt><dd>${n1(x.ui,0)} <small>UI</small></dd></div></dl>`;
+function openForm(x){
+  $('sform').hidden=false;$('sd').max=today.date;$('sd').min=dayAdd(today.date,-90);$('sd').value=x.date;$('st0').value=hm(x.t);$('sm').value=x.m;$('sf').value=x.face??$('face').value;{const a=x.area??+$('area').value;$('sa').value=[...$('sa').options].find(o=>+o.value===a)?.value??$('area').value}$('sp0').value=x.fps?'1':'0';preview();
+}
+function closeForm(){$('sform').hidden=true;draft=null;dr++}
+const vivo=()=>store.get(VIVO,null);
+function sesView(){
+  const v=vivo(),S=sesiones().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.t-a.t);
+  $('sask').hidden=!!v||!$('sform').hidden;$('slive').hidden=!v||!$('sform').hidden;if(v)tick(true);
+  bars('b14',14);blood();
+  $('sl').innerHTML=S.slice(0,60).map(x=>`<li><b>${fecha(x.date)}, ${hm(x.t)}</b><span>${x.m} min${x.city?', '+esc(x.city):''}${x.wx==='despejado'?', sin dato de nubes':''}</span><span>${n1(x.ir,0)} J/cm² de IR · ${n1(x.uv/100,2)} SED · ${n1(x.ui,0)} UI</span><button type="button" data-del="${esc(x.id)}" aria-label="Borrar la sesión del ${fecha(x.date)}, ${hm(x.t)}">Borrar</button></li>`).join('')||'<li>Todavía no hay sesiones. La primera aparece acá.</li>';
+}
+// ---- Vitamina D en sangre (modelo en vitd-sangre.js). Usa SED, piel y MED de cada sesión, no las UI.
+const ANA='solar-analiticas',dia=d=>Date.parse(d+'T00:00Z')/864e5,labs=()=>store.get(ANA,[]).sort((a,b)=>b.date.localeCompare(a.date));
+function blood(){
+  const A=labs(),L=A[0],S=sesiones().filter(x=>x.uv>0&&(!L||x.date>=L.date)),hoy=dia(today.date);
+  $('al').innerHTML=A.map((x,i)=>`<li><b>${n1(x.ng,0)} ng/mL</b><span>${fecha(x.date,{day:'numeric',month:'numeric',year:'numeric'})}</span><button type="button" data-lab="${i}" aria-label="Borrar la analítica del ${fecha(x.date)}">Borrar</button></li>`).join('');
+  if(!L&&!S.length){$('bv').textContent='Sin datos';$('bsn').textContent='Registrá sesiones durante 30 días o cargá una analítica.';return}
+  const r=vitDSangre({hoy,analitica:L?{dia:dia(L.date),valor:L.ng*2.496}:null,sesiones:S.map(x=>({dia:dia(x.date),sed:x.uv/100,area:x.area||.25,med:x.med||med()})),suplementoUI:num('sup',0,10000,0)}),g=r.ng,f=v=>v>60?'más de 60':n1(v,0),R=g.min>60?'más de 60':`${n1(g.min,0)} a ${f(g.max)}`;
+  if(!r.listo){const k=30-r.dias;$('bv').textContent=k===1?'Falta 1 día':`Faltan ${k} días`;$('bsn').textContent=`Hacen falta 30 días de registro y tu primera sesión es del ${fecha(S.reduce((a,x)=>x.date<a?x.date:a,today.date))}. Con una analítica te lo calculo ya.`;return}
+  $('bv').textContent=(L?`${g.medio>60?'Más de 60':'Unos '+n1(g.medio,0)}`:R[0].toUpperCase()+R.slice(1))+' ng/mL';
+  $('bsn').textContent=L?`Rango probable: ${R}. Parte de tu analítica del ${fecha(L.date)} y ${S.length===1?'la sesión registrada':`las ${S.length} sesiones registradas`} desde entonces: el sol que no anotes no cuenta.`:'Muy aproximado: parte de un valor inicial supuesto, que a los 30 días todavía pesa mucho. Con una analítica mejora.';
+}
+let ld=null;
+async function tick(full){
+  const v=vivo();$('run').hidden=!v;if(!v)return;
+  const s=Math.max(0,Math.floor((Date.now()-v.ms)/1000)),c=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('run').textContent=`Sesión en curso, ${c}`;if(view!=='sesiones')return;$('lc').textContent=c;
+  if(full||s%10===0){const k=v.date+v.face+(W?1:0);if(ld?.k!==k)ld={k,...await dayFor(v.date,v.face)};$('ls').innerHTML=dose({...sessionOf(ld.D,{...v,m:Math.max(1,Math.floor(s/60))}),med:v.med})}
 }
 function table(){
   const g=num('dose',1,500,30),u=num('ui',100,50000,8000),R=[];
@@ -495,7 +614,7 @@ function simDraw(){
 }
 function simReset(){$('date').value=today.date;$('alt').value=P.alt;$('oz').value=Math.round((cond?.ozone||.3)*1000);$('cl').value=0;$('hm').value=60;$('aod').value='.1';$('t2').value=$('t').value}
 function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);D.sun=sunTimes();headline();render()}
-function render(){viewHoy();if(view==='tiempos')table();if(view==='reloj')clock();if(view==='simulador')simDraw()}
+function render(){viewHoy();if(view==='tiempos')table();if(view==='reloj')clock();if(view==='sesiones')sesView();if(view==='simulador')simDraw()}
 let run=0;
 async function load(jump=true){
   const id=++run;today=localDay(P.tz);save();fillCities();for(const e of document.querySelectorAll('.cn'))e.textContent=P.name;
@@ -507,7 +626,7 @@ async function load(jump=true){
   const w=await weather(P,today.date);if(id===run)apply(w);
   if(w?.live){$('ql').hidden=false;$('gps').hidden=!(navigator.geolocation&&!window.claude)}
 }
-function go(){const h=location.hash.slice(1);view=['hoy','simulador','reloj','graficos','tiempos','datos'].includes(h)?h:'hoy';
+function go(){const h=location.hash.slice(1);view=['hoy','sesiones','simulador','reloj','graficos','tiempos','datos'].includes(h)?h:'hoy';
   for(const e of document.querySelectorAll('[data-v]'))e.hidden=e.dataset.v!==view;
   for(const a of $('nav').children)a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(D.length)render()}
 
@@ -522,20 +641,37 @@ $('gps').addEventListener('click',()=>navigator.geolocation.getCurrentPosition(p
 $('t').addEventListener('input',viewHoy);$('t2').addEventListener('input',simDraw);
 for(const i of['cl','hm','date','cmp','aod','alt','oz'])$(i).addEventListener('input',()=>{simCalc();save()});
 $('rs').addEventListener('click',()=>{simReset();simCalc()});
-for(const i of['ft','tan','area','dose','ui','lim','mg','bed','wake'])$(i).addEventListener('input',()=>{save();headline();render()});
+for(const i of['ft','tan','area','dose','ui','lim','mg','bed','wake','sup'])$(i).addEventListener('input',()=>{save();headline();render()});
 $('face').addEventListener('change',()=>{save();recompute();simCalc()});
-$('add').addEventListener('click',()=>{const m=Math.round(num('mins',1,600,15)),t=T(),s=session(D,t,m),l=store.get(LOG,{});(l[today.date]??=[]).push({t,m,ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui)});store.set(LOG,l);goal()});
-$('bed2').addEventListener('input',()=>{$('bed').value=$('bed2').value;save();render()});
 $('hl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;sel=sel===i?null:i;clock();$('hl').querySelector(`[data-i="${i}"]`).focus()}});
-$('ma').addEventListener('click',()=>{const l=store.get(MLOG,{});(l[today.date]??=[]).push(10);store.set(MLOG,l);moments()});
-$('mu').addEventListener('click',()=>{const l=store.get(MLOG,{});l[today.date]?.pop();store.set(MLOG,l);moments()});
-$('undo').addEventListener('click',()=>{const l=store.get(LOG,{});l[today.date]?.pop();store.set(LOG,l);goal()});
 const px=e=>e.clientX-e.currentTarget.getBoundingClientRect().left;
 for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]]){for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{hov[id]=$(id)._x?.(px(e));f()});$(id).addEventListener('pointerleave',()=>{hov[id]=null;f()})}
 for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{$('t').value=$(id)._t(px(e));viewHoy()});
+$('s0').addEventListener('click',()=>{const n=localDay(P.tz);store.set(VIVO,{ms:Date.now(),date:n.date,t:n.min,face:$('face').value,area:+$('area').value,med:med()});sesView()});
+$('s1').addEventListener('click',()=>{const n=localDay(P.tz).min;openForm({date:today.date,t:Math.max(0,Math.floor((n-30)/5)*5),m:Math.min(20,n)});sesView()});
+$('lend').addEventListener('click',()=>{const v=vivo();openForm({date:v.date,t:v.t,m:clamp(Math.round((Date.now()-v.ms)/6e4),1,720),face:v.face,area:v.area});sesView()});
+$('lno').addEventListener('click',()=>{store.set(VIVO,null);tick();sesView()});
+$('sno').addEventListener('click',()=>{closeForm();sesView()});
+$('sform').addEventListener('submit',e=>{e.preventDefault();if(!draft)return;const S=sesiones();S.push(draft);store.set(SES,S);store.set(VIVO,null);closeForm();tick();sesView();$('sl').scrollIntoView({block:'nearest'})});
+for(const i of['sd','st0','sm','sf','sa','sp0'])$(i).addEventListener('change',preview);
+let gone=null;
+$('sl').addEventListener('click',e=>{const id=e.target.dataset?.del;if(!id)return;const S=sesiones(),i=S.findIndex(x=>x.id===id);if(i<0)return;gone=S.splice(i,1)[0];store.set(SES,S);sesView();$('back').hidden=false});
+$('back').addEventListener('click',()=>{if(gone){const S=sesiones();S.push(gone);store.set(SES,S);gone=null}$('back').hidden=true;sesView()});
+$('af').addEventListener('submit',e=>{e.preventDefault();const v=+$('av').value,ng=$('au').value==='nmol'?v/2.496:v,d=$('ad').value;
+  if(!(ng>=2&&ng<=200)||!/^\d{4}-\d\d-\d\d$/.test(d)||d>today.date){$('ae').textContent='Revisá la fecha, el valor y la unidad.';return}
+  $('ae').textContent='';store.set(ANA,[...labs().filter(x=>x.date!==d),{date:d,ng:+ng.toFixed(1)}]);$('av').value='';$('adet').open=false;blood()});
+$('al').addEventListener('click',e=>{const i=e.target.dataset?.lab;if(i==null)return;const A=labs();A.splice(+i,1);store.set(ANA,A);blood()});
+const KEYS=['solar2',SES,MLOG,'solar-ciudades','solar-analiticas'];
+$('exp').addEventListener('click',()=>{const o={app:'espectro-solar',v:1};for(const k of KEYS)o[k]=store.get(k,null);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=`espectro-solar-${today.date}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)});
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let ok=false;
+  try{const o=JSON.parse(await f.text());if(o.app==='espectro-solar'){const F=['ir','uv','ui','t','m'],N=(Array.isArray(o[SES])?o[SES]:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&F.every(k=>Number.isFinite(x[k]))),S=sesiones(),has=new Set(S.map(x=>x.id));for(const x of N)if(!has.has(x.id))S.push(x);store.set(SES,S);const la=(Array.isArray(o[ANA])?o[ANA]:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Number.isFinite(x.ng)),ya=labs();store.set(ANA,[...ya,...la.filter(x=>!ya.some(y=>y.date===x.date))]);ok=true;$('imn').textContent=`Listo: ${N.length} sesiones en el respaldo, sin duplicar las que ya tenías.`}}catch{}
+  if(!ok)$('imn').textContent='Ese archivo no es un respaldo de esta app.';e.target.value='';render()});
+setInterval(()=>tick(),1000);
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D.length)render()}});ro.observe(document.body);
-go();load();
+if(window.claude)$('bk').hidden=true;
+else if(location.protocol==='https:')document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-192.png">');
+go();load();tick();
 setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy')moments();if(view==='reloj')clock()}},3e5);
 
 }</script></body></html>
