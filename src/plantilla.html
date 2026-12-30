@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Espectro solar</title>
+<meta name="claude:search" content="App diaria de luz solar: muestra el espectro del sol en tu ciudad ahora, con nubes y UV del pronóstico, una barra para mover la hora y un objetivo diario de infrarrojo. Tiene un simulador para cambiar nubes, humedad y fecha, gráficos de IR, UVA, UVB y cocientes, y tiempos según tu piel. Encabezado que cambia de color con el cielo. También: solar spectrum tracker, sunlight planner, seguimiento de sol y vitamina D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130c);--ink:light-dark(#1d1708,#f7f0e0);--mut:light-dark(#645b46,#b9ae97);--line:light-dark(#e4dcc8,#3a3224);--soft:light-dark(#fff4c9,#2b2413);--ir:light-dark(#c9342b,#eb6263);--uv:light-dark(#6a4ce2,#9887ef);--rb:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,1.8vw,26px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+header{background:var(--sky,#ffcf24);color:var(--si,#1d1708);transition:background .5s,color .5s;padding-top:0!important}
+nav{display:flex;gap:4px;overflow-x:auto;margin:0 -8px}nav a{flex:none;color:inherit;text-decoration:none;padding:12px 8px;font-weight:500;border-bottom:3px solid transparent}nav a[aria-current]{border-color:currentColor;font-weight:700}
+h1{font-size:clamp(26px,3.8vw,42px);line-height:1.05;margin:8px 0 6px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(21px,2.4vw,28px);line-height:1.12;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:17px;margin:0;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}.mut{color:var(--mut)}.s{font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}.bar label{flex:1 1 170px;max-width:270px}
+label{display:block;font-size:14px;font-weight:500}
+input,select,button{display:block;width:100%;height:44px;margin-top:3px;padding:0 10px;font:16px Outfit,system-ui,sans-serif;color:inherit;background:light-dark(#fff,#241d10);border:1px solid light-dark(#8d7a3a,#6d6045);border-radius:8px}
+header input,header select,header button{background:#fff8dc;color:#1d1708;border-color:#8a6c00;color-scheme:light}
+button{width:auto;cursor:pointer;font-weight:600;padding:0 16px}button.go{background:var(--ir);border-color:var(--ir);color:light-dark(#fff,#1d0b08)}
+:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+input[type=range]{padding:0;border:0;background:none;accent-color:#c9342b;height:36px;margin:0}
+#res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.now{display:flex;flex-wrap:wrap;gap:0 18px;align-items:baseline;justify-content:space-between}
+.time{font-size:clamp(28px,4vw,42px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}svg text{font:13px Outfit,system-ui,sans-serif;fill:var(--mut)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px 14px;margin:8px 0 0}
+dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:23px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}dd small{font-size:13px;font-weight:400;color:var(--mut);white-space:nowrap}
+.pan{margin-top:16px}.pan h3{display:flex;justify-content:space-between;gap:12px;font-size:16px}.pan h3 span{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:4px 40px}
+.soft{background:var(--soft)}
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}.goal svg{width:118px;height:118px}.goal svg text{font-size:24px;font-weight:700;fill:var(--ink)}
+#lv{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 8px}#lv li{border:1px solid var(--mut);border-radius:99px;padding:2px 11px;font-size:14px}#lv .on{background:var(--ir);border-color:var(--ir);color:light-dark(#fff,#1d0b08);font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.act input{width:92px}
+.sim{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}.ctl{display:grid;gap:9px;align-content:start}
+.ctl output{float:right;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;font-size:14px}
+td i{display:block;height:7px;border-radius:0 4px 4px 0;margin-top:3px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
+.plot dl{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.sim{grid-template-columns:minmax(0,1fr);gap:10px}.plot{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}.ctl{grid-template-columns:1fr 1fr}.plot dl{grid-template-columns:repeat(4,1fr);gap:4px 8px}.plot dd{font-size:18px}.plot dt{font-size:13px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+</style></head><body>
+<header class="band" id="hd"><div class="in">
+<nav id="nav" aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#simulador">Simulador</a><a href="#graficos">Gráficos</a><a href="#tiempos">Tiempos y piel</a><a href="#datos">Datos</a></nav>
+<div data-v="hoy"><h1 id="h">Hoy</h1><p id="sub" style="margin:0"></p>
+<div class="bar"><label>Ciudad<select id="city"></select></label><label id="ql" hidden>Buscar otra ciudad<input id="q" type="search" autocomplete="off" placeholder="Ej.: Tandil"></label><button id="gps" type="button" hidden>Usar mi ubicación</button></div><div id="res"></div></div>
+<h1 data-v="simulador">Probá otro cielo</h1><h1 data-v="graficos">El día en gráficos</h1><h1 data-v="tiempos">Tiempos según tu piel</h1><h1 data-v="datos">De dónde sale cada número</h1>
+</div></header>
+
+<main>
+<div data-v="hoy">
+<section class="band"><div class="in">
+<div class="now"><h2 style="margin:0">Luz que llega a la piel</h2><span class="time" id="clock"></span></div>
+<input type="range" id="t" min="0" max="1435" step="5" aria-label="Hora del día">
+<svg id="sp" role="img" aria-label="Espectro solar a la hora elegida"></svg>
+<p class="s mut" id="spn" style="margin:4px 0 0"></p><dl id="k"></dl>
+</div></section>
+<section class="band soft"><div class="in goal"><svg id="ring" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de infrarrojo"></svg>
+<div><h2 id="gh"></h2><ul id="lv"></ul><p id="gp" class="s"></p><p id="wk" class="s"></p><div class="act"><label>Minutos al sol<input type="number" id="mins" min="1" max="600" value="15"></label><button class="go" id="add" type="button">Sumar</button><button id="undo" type="button">Deshacer</button></div><p class="s mut" style="margin:8px 0 0">Es una meta de hábito: la dosis óptima se desconoce. Se cambia en Tiempos y piel.</p></div></div></section>
+<section class="band"><div class="in two" id="main2"></div></section>
+</div>
+
+<section class="band" data-v="simulador"><div class="in sim"><div class="ctl">
+<label>Nubes <output id="clo"></output><input type="range" id="cl" min="0" max="100" step="5" value="0"></label>
+<label>Humedad <output id="hmo"></output><input type="range" id="hm" min="10" max="100" step="5" value="60"></label>
+<label>Fecha<input type="date" id="date"></label>
+<label>Comparar con<select id="cmp"><option value="clear">Cielo despejado</option><option value="jun">21 de junio</option><option value="dic">21 de diciembre</option><option value="top">El sol más alto del día</option></select></label>
+<label>Aire<select id="aod"><option value=".05">Muy limpio</option><option value=".1" selected>Normal</option><option value=".3">Smog o humo</option></select></label>
+<label>Altitud (m)<input type="number" id="alt" min="0" max="6000"></label>
+<label>Ozono (DU)<input type="number" id="oz" min="100" max="500"></label>
+<button id="rs" type="button">Volver a hoy</button></div>
+<div class="plot"><div class="now"><h2 style="margin:0" id="simc"></h2><span class="time" id="clock2"></span></div>
+<input type="range" id="t2" min="0" max="1435" step="5" aria-label="Hora del día simulada">
+<svg id="sp2" role="img" aria-label="Espectro simulado"></svg><p class="s mut" id="spn2" style="margin:4px 0 0"></p><dl id="k2"></dl></div></div></section>
+
+<section class="band" data-v="graficos"><div class="in"><p class="mut">Datos de hoy en <span class="cn"></span>. Pasá el dedo o el mouse para cambiar la hora. Línea punteada: cielo despejado.</p>
+<div class="bar" style="margin:0"><label>Límite de UV<select id="lim"><option value="99">No me importa</option><option value="1">Índice UV 1</option><option value="2">Índice UV 2</option><option value="3">Índice UV 3</option><option value="5">Índice UV 5</option><option value="8">Índice UV 8</option></select></label></div><div class="two" id="all"></div></div></section>
+
+<section class="band" data-v="tiempos"><div class="in"><div class="grid">
+<label>Tipo de piel<select id="ft"><option value="200">I, siempre se quema</option><option value="250">II, se quema fácil</option><option value="350" selected>III, a veces se quema</option><option value="450">IV, casi no se quema</option><option value="600">V, morena</option><option value="1000">VI, muy oscura</option></select></label>
+<label>Bronceado<select id="tan"><option value="1">Sin broncear</option><option value="1.4">Algo bronceada</option><option value="2">Muy bronceada</option></select></label>
+<label>Piel expuesta<select id="area"><option value=".1">Cara y manos</option><option value=".25" selected>Con remera y short</option><option value=".5">Sin remera</option><option value=".8">Traje de baño</option></select></label>
+<label>Posición<select id="face"><option value="1">De frente al sol</option><option value="0">Acostado</option><option value="2">Caminando</option></select></label>
+<label>Objetivo de IR-A (J/cm²)<input type="number" id="dose" min="1" max="500" value="30"></label>
+<label>Objetivo de vitamina D (UI)<input type="number" id="ui" min="100" max="50000" step="100" value="8000"></label></div>
+<p class="mut" id="tn"></p>
+<table><thead><tr><th>Salida</th><th>Minutos para el IR</th><th>Minutos para la vitamina D</th><th>UV de la sesión de IR, sobre lo que enrojece tu piel</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="s mut" style="margin-top:12px">Las UI son una estimación gruesa: parten de que un cuarto de la dosis que enrojece, en un cuarto del cuerpo, da unas 1000 UI. La piel frena la producción en sesiones largas, y eso no está calculado. El efecto del bronceado es una aproximación mía.</p></div></section>
+
+<section class="band" data-v="datos"><div class="in two">
+<div><h3>Hoy</h3><p id="src"></p></div>
+<div><h3>Ozono</h3><p>Se deduce: busco la cantidad de ozono con la que mi modelo da el mismo índice UV despejado que el pronóstico de Copernicus (CAMS). Si no hay pronóstico, uso un promedio por latitud y fecha.</p></div>
+<div><h3>Espectro</h3><p>Modelo SPECTRL2 de cielo despejado. Empieza en 300 nm, por eso el UVB no incluye de 280 a 300 nm. El índice UV lleva una corrección de 1,23. Con el sol a menos de 10° es menos confiable.</p></div>
+<div><h3>Nubes</h3><p>Entre 400 y 700 nm uso un ajuste medido bajo nubes. En UV e infrarrojo es una aproximación mía. Es un pronóstico de una zona amplia: una nube suelta sobre vos no aparece.</p></div>
+<div><h3>Infrarrojo en el cuerpo</h3><p>Se calcula lo que llega a la piel, no lo que se absorbe ni su efecto. No hay una dosis diaria establecida para salud: los 30 J/cm² son una meta de hábito que podés cambiar, y no está probado que más sea mejor. En "Caminando" se promedia la piel vertical mientras girás.</p></div>
+<div><h3>Cuidado</h3><p>No mires el sol directamente, tampoco cuando está bajo. El infrarrojo no protege del daño del UV.</p></div>
+<p class="s">Fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> y <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> (pronóstico) · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4745411">Barolet, 2016 (IR-A y piel)</a> · <a href="https://dalspace.library.dal.ca/handle/10222/26393">Bartlett, 1998 (nubes)</a> · <a href="https://dminder.info/science">DMinder (dosis por tipo de piel)</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.9.3/reference/generated/pvlib.spectrum.spectrl2.html">SPECTRL2 en pvlib</a></p>
+</div></section>
+</main>
+<script>{
+/*MODEL*/
+/*CIUDADES*/
+/*APP*/
+}</script></body></html>
