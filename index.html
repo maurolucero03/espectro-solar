@@ -34,6 +34,7 @@ dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:23px;font-weight:600;li
 .soft{background:var(--soft)}
 .goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}.goal svg{width:118px;height:118px}.goal svg text{font-size:24px;font-weight:700;fill:var(--ink)}
 #lv{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 8px}#lv li{border:1px solid var(--mut);border-radius:99px;padding:2px 11px;font-size:14px}#lv .on{background:var(--ir);border-color:var(--ir);color:light-dark(#fff,#1d0b08);font-weight:600}
+.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px}.mom b{display:block;font-size:22px;line-height:1.2;margin:2px 0 4px;font-variant-numeric:tabular-nums}.mom p{margin:0 0 8px}progress{width:100%;height:8px;accent-color:var(--ir)}#nb.on{background:#1b2350;color:#fff7e0;border-radius:10px;padding:12px;margin:-12px}
 .act{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.act input{width:92px}
 .sim{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}.ctl{display:grid;gap:9px;align-content:start}
 .ctl output{float:right;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:12px 0}
@@ -57,13 +58,18 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div class="now"><h2 style="margin:0">Luz que llega a la piel</h2><span class="time" id="clock"></span></div>
 <svg id="st" height="46" role="img" aria-label="Infrarrojo por hora, en verde cuando el cociente IR/UV supera el promedio"></svg>
 <input type="range" id="t" min="0" max="1435" step="5" aria-label="Hora del día">
-<p class="s" id="stn" style="margin:0 0 10px"></p>
+<p class="s" id="stn" style="margin:0"></p><p class="s mut" id="sun" style="margin:0 0 10px"></p>
 <svg id="sp" role="img" aria-label="Espectro solar a la hora elegida"></svg>
 <p class="s mut" id="spn" style="margin:4px 0 0"></p><dl id="k"></dl>
 </div></section>
 <section class="band soft"><div class="in goal"><svg id="ring" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de infrarrojo"></svg>
 <div><h2 id="gh"></h2><ul id="lv"></ul><p id="gp" class="s"></p><p id="wk" class="s"></p><div class="act"><label>Minutos al sol<input type="number" id="mins" min="1" max="600" value="15"></label><button class="go" id="add" type="button">Sumar</button><button id="undo" type="button">Deshacer</button></div><p class="s mut" style="margin:8px 0 0">Es una meta de hábito: la dosis óptima se desconoce. Se cambia en Tiempos y piel.</p></div></div></section>
-<section class="band"><div class="in two" id="main2"></div></section>
+<section class="band"><div class="in"><h2>Momentos de hoy</h2><div class="mom">
+<div><h3>Luz de mañana</h3><b id="mm"></b><progress id="mp" max="30" value="0" aria-label="Avance de la luz de mañana"></progress><p class="s" id="mn"></p><div class="act"><button id="ma" type="button">Sumar 10 min</button><button id="mu" type="button">Deshacer</button></div></div>
+<div><h3>Vitamina D</h3><b id="dm"></b><p class="s" id="dn"></p></div>
+<div><h3>Bronceado</h3><b id="bm"></b><p class="s" id="bn"></p></div>
+<div id="nb"><h3>Noche</h3><b id="nm"></b><p class="s" id="nn"></p></div></div></div></section>
+<section class="band" style="padding-top:0"><div class="in two" id="main2"></div></section>
 </div>
 
 <section class="band" data-v="simulador"><div class="in sim"><div class="ctl">
@@ -88,7 +94,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <label>Piel expuesta<select id="area"><option value=".1">Cara y manos</option><option value=".25" selected>Con remera y short</option><option value=".5">Sin remera</option><option value=".8">Traje de baño</option></select></label>
 <label>Posición<select id="face"><option value="1">De frente al sol</option><option value="0">Acostado</option><option value="2">Caminando</option></select></label>
 <label>Objetivo de IR-A (J/cm²)<input type="number" id="dose" min="1" max="500" value="30"></label>
-<label>Objetivo de vitamina D (UI)<input type="number" id="ui" min="100" max="50000" step="100" value="8000"></label></div>
+<label>Objetivo de vitamina D (UI)<input type="number" id="ui" min="100" max="50000" step="100" value="8000"></label>
+<label>Luz de mañana (min)<input type="number" id="mg" min="5" max="180" value="30"></label>
+<label>Me duermo a las<input type="time" id="bed" value="23:30"></label></div>
 <p class="mut" id="tn"></p>
 <table><thead><tr><th>Salida</th><th>Minutos para el IR</th><th>Minutos para la vitamina D</th><th>UV de la sesión de IR, sobre lo que enrojece tu piel</th></tr></thead><tbody id="tb"></tbody></table>
 <p class="s mut" style="margin-top:12px">Las UI son una estimación gruesa: parten de que un cuarto de la dosis que enrojece, en un cuarto del cuerpo, da unas 1000 UI. La piel frena la producción en sesiones largas, y eso no está calculado. El efecto del bronceado es una aproximación mía.</p></div></section>
@@ -100,6 +108,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div><h3>Nubes</h3><p>Entre 400 y 700 nm uso un ajuste medido bajo nubes. En UV e infrarrojo es una aproximación mía. Es un pronóstico de una zona amplia: una nube suelta sobre vos no aparece.</p></div>
 <div><h3>Infrarrojo en el cuerpo</h3><p>Se calcula lo que llega a la piel, no lo que se absorbe ni su efecto. No hay una dosis diaria establecida para salud: los 30 J/cm² son una meta de hábito que podés cambiar, y no está probado que más sea mejor. En "Caminando" se promedia la piel vertical mientras girás.</p></div>
 <div><h3>Horas en verde</h3><p>Se marcan cuando el cociente IR/UV supera el promedio anual que da el modelo en Buenos Aires con cielo despejado: 8,3 de frente al sol, 6,3 caminando y 6 acostado. Es una referencia propia, no un umbral de salud. La altura de cada barra es cuánto infrarrojo llega.</p></div>
+<div><h3>Vitamina D y bronceado</h3><p>La franja de vitamina D es la de más UVB, que cae cerca del mediodía solar si no hay nubes. Con una sesión corta ahí juntás más con <a href="https://pubmed.ncbi.nlm.nih.gov/26547141/">menos UVA</a>. Para broncearse no hay una hora óptima probada: el UVA <a href="https://pubs.rsc.org/en/content/articlehtml/2013/pp/c2pp25152c">oscurece rápido y dura poco</a>; el color que dura aparece a los días. La franja gradual, con índice UV de 3 a 5, es criterio mío.</p></div>
+<div><h3>Mañana y noche</h3><p>En <a href="https://www.psypost.org/morning-sunlight-shifts-sleep-cycles-earlier-and-boosts-quality/">1.762 personas</a>, más sol antes de las 10 se asoció con dormirse más temprano. No prueba que una cosa cause la otra. Los 30 minutos y las 3 horas antes de dormir son metas de hábito.</p></div>
 <div><h3>Cuidado</h3><p>No mires el sol directamente, tampoco cuando está bajo. El infrarrojo no protege del daño del UV.</p></div>
 <p class="s">Fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> y <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> (pronóstico) · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4745411">Barolet, 2016 (IR-A y piel)</a> · <a href="https://dalspace.library.dal.ca/handle/10222/26393">Bartlett, 1998 (nubes)</a> · <a href="https://dminder.info/science">DMinder (dosis por tipo de piel)</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.9.3/reference/generated/pvlib.spectrum.spectrl2.html">SPECTRL2 en pvlib</a></p>
 </div></section>
@@ -278,7 +288,7 @@ function beam(e,a){ // irradiancia directa normal despejada, W/m²: (frente - ho
 }
 
 // ---- Estado
-const SAVE=['cmp','lim','ft','tan','area','face','dose','ui'];
+const SAVE=['cmp','lim','ft','tan','area','face','dose','ui','mg','bed'];
 const cities=[...C.map(c=>({name:c[0],lat:c[1],lon:c[2],alt:c[3],tz:c[4]})),...store.get('solar-ciudades',[])];
 let P=cities[0],W=null,cond=null,D=[],DS=[],DR=null,today=localDay(P.tz),view='hoy';
 {const s=store.get('solar2',{});for(const i of SAVE)if(i in s)$(i).value=s[i];P=cities.find(c=>c.name===s.city)||P}
@@ -335,11 +345,37 @@ function strip(){
   const s=$('st'),w=s.clientWidth;if(!w)return;
   const X=t=>8+t/1435*(w-16),mx=Math.max(1,...D.map(r=>r.ir)),bw=(w-16)/144;let o='';
   for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>qref()?'gr':'line'})"${q>qref()?` opacity="${green(q).toFixed(2)}"`:''}/>`}
+  for(const t of[D.sun.up,D.sun.top,D.sun.dn])if(t!=null)o+=`<path d="M${X(t)} 2V31" stroke="var(--mut)" stroke-dasharray="1 3"/>`;
   for(let t=0;t<1440;t+=w<500?360:180)o+=`<text x="${X(t)}" y="44" text-anchor="${t?'middle':'start'}">${hm(t)}</text>`;
   s.innerHTML=o;s._t=px=>Math.round(clamp((px-8)/(w-16)*1435,0,1435)/5)*5;
   const R=[];let c=null;for(const r of D){if(ratio(r)>qref())c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}
   const L=R.filter(x=>x[1]-x[0]>=10).map(x=>hm(x[0])+' a '+hm(x[1]));
   $('stn').textContent=(L.length?`En verde, IR/UV mayor a ${n1(qref())}: ${L.join(' y ')}. `:`Hoy el IR/UV no supera ${n1(qref())} en ningún momento. `)+'Barra más alta, más infrarrojo.';
+}
+
+// Amanecer, atardecer (borde superior del sol) y mediodía solar, en minutos locales
+function sunTimes(){
+  const mid=Date.parse(today.date+'T00:00Z'),o=offs(mid+432e5,P.tz),el=t=>sunPos(mid+t*6e4-o,P.lat,P.lon);let up=null,dn=null,top=0,m=-99,q=el(0);
+  for(let t=1;t<1440;t++){const e=el(t);if(q<-.27&&e>=-.27)up=t;if(q>=-.27&&e<-.27)dn=t;if(e>m){m=e;top=t}q=e}
+  return{up,top,dn};
+}
+// Franjas de 15 minutos o más que cumplen una condición
+function spans(ok){const R=[];let c=null;for(const r of D){if(ok(r))c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}return R.filter(x=>x[1]-x[0]>=15).map(x=>hm(x[0])+' a '+hm(x[1]))}
+const MLOG='solar-manana';
+function moments(){
+  const g=num('mg',5,180,30),l=store.get(MLOG,{}),m=(l[today.date]||[]).reduce((a,x)=>a+x,0),now=localDay(P.tz).min,s=D.sun;
+  $('mm').textContent=m>=g?`✓ ${m} minutos`:`${m} de ${g} minutos`;$('mp').max=g;$('mp').value=Math.min(m,g);$('mu').hidden=!m;
+  $('mn').textContent=m>=g?'Meta cumplida.':`Salí antes de las 10:00, aunque esté nublado.${now>=600?' Mañana tenés otra oportunidad.':''}`;
+  const b=D.reduce((a,r)=>r.uvb>a.uvb?r:a),v=D.reduce((a,r)=>r.uva+r.uvb>a.uva+a.uvb?r:a),mu=Math.max(...D.map(r=>r.uvi));
+  if(mu<1){$('dm').textContent=$('bm').textContent='Hoy no hay buen momento';$('dn').textContent=$('bn').textContent=`El índice UV llega apenas a ${n1(mu)}.`}
+  else{const u=num('ui',100,50000,8000);let a=b.t,z=b.t;while(D[a/5-1]?.uvb>=.85*b.uvb)a-=5;while(D[z/5+1]?.uvb>=.85*b.uvb)z+=5;
+    const k=minsTo(D,a,u,uiMin);
+    $('dm').textContent=`De ${hm(a)} a ${hm(z)}`;$('dn').textContent=`Es cuando más UVB llega. ${k?`Saliendo a las ${hm(a)}, unos ${k} minutos para ${n1(u,0)} UI.`:`Hoy no se llega a ${n1(u,0)} UI.`}`;
+    const G=spans(r=>r.uvi>=3&&r.uvi<=5);$('bm').textContent=`Más intenso: ${hm(v.t)}`;
+    $('bn').textContent=`Ahí llegan más UVA y UVB juntos. ${G.length?`Gradual, con índice UV de 3 a 5: ${G.join(' y ')}.`:mu<3?'El índice UV no llega a 3, así que el color va a ser poco.':'Hoy no hay una franja gradual larga.'}`}
+  const[h,mi]=($('bed').value||'23:30').split(':').map(Number),bed=h*60+mi,dim=(bed-180+1440)%1440,on=(now-dim+1440)%1440<180;
+  $('nb').classList.toggle('on',on);$('nm').textContent=on?'Bajá las luces':`Bajá las luces a las ${hm(dim)}`;$('nn').textContent=`Son 3 horas antes de dormirte, a las ${hm(bed)}. Aparece acá, con la app abierta: no manda notificaciones.`;
+  $('sun').textContent=[s.up!=null&&'Amanecer '+hm(s.up),'mediodía solar '+hm(s.top),s.dn!=null&&'atardecer '+hm(s.dn)].filter(Boolean).join(' · ');
 }
 
 // ---- Cuentas de dosis
@@ -361,7 +397,7 @@ const maxS=D=>Math.max(...D.map(r=>r.c.S?Math.max(...r.c.S.slice(0,66)):0));
 function viewHoy(){
   const t=T(),r=D[t/5];$('clock').textContent=hm(t);sky(r.e,cond.cloud(t));
   if(view==='hoy'){drawSpec('sp','spn',D,t,r.c.S,'cielo despejado',D.mx);
-    strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal()}
+    strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal();moments()}
   if(view==='graficos')ALL.forEach(k=>drawChart('g'+k,k));
 }
 const LOG='solar-registro';
@@ -419,7 +455,7 @@ function simDraw(){
   $('k2').innerHTML=kpis(r,[[`Para ${n1(num('dose',1,500,30),0)} J/cm² de IR`,a??'No llega',a?'min':''],[`Para ${n1(num('ui',100,50000,8000),0)} UI`,b??'No llega',b?'min':'']]);
 }
 function simReset(){$('date').value=today.date;$('alt').value=P.alt;$('oz').value=Math.round((cond?.ozone||.3)*1000);$('cl').value=0;$('hm').value=60;$('aod').value='.1';$('t2').value=$('t').value}
-function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);headline();render()}
+function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);D.sun=sunTimes();headline();render()}
 function render(){viewHoy();if(view==='tiempos')table();if(view==='simulador')simDraw()}
 let run=0;
 async function load(jump=true){
@@ -447,9 +483,11 @@ $('gps').addEventListener('click',()=>navigator.geolocation.getCurrentPosition(p
 $('t').addEventListener('input',viewHoy);$('t2').addEventListener('input',simDraw);
 for(const i of['cl','hm','date','cmp','aod','alt','oz'])$(i).addEventListener('input',()=>{simCalc();save()});
 $('rs').addEventListener('click',()=>{simReset();simCalc()});
-for(const i of['ft','tan','area','dose','ui','lim'])$(i).addEventListener('input',()=>{save();headline();render()});
+for(const i of['ft','tan','area','dose','ui','lim','mg','bed'])$(i).addEventListener('input',()=>{save();headline();render()});
 $('face').addEventListener('change',()=>{save();recompute();simCalc()});
 $('add').addEventListener('click',()=>{const m=Math.round(num('mins',1,600,15)),t=T(),s=session(D,t,m),l=store.get(LOG,{});(l[today.date]??=[]).push({t,m,ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui)});store.set(LOG,l);goal()});
+$('ma').addEventListener('click',()=>{const l=store.get(MLOG,{});(l[today.date]??=[]).push(10);store.set(MLOG,l);moments()});
+$('mu').addEventListener('click',()=>{const l=store.get(MLOG,{});l[today.date]?.pop();store.set(MLOG,l);moments()});
 $('undo').addEventListener('click',()=>{const l=store.get(LOG,{});l[today.date]?.pop();store.set(LOG,l);goal()});
 const px=e=>e.clientX-e.currentTarget.getBoundingClientRect().left;
 for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]]){for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{hov[id]=$(id)._x?.(px(e));f()});$(id).addEventListener('pointerleave',()=>{hov[id]=null;f()})}
@@ -457,6 +495,6 @@ for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D.length)render()}});ro.observe(document.body);
 go();load();
-setInterval(()=>{if(localDay(P.tz).date!==today.date)load()},6e5);
+setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(view==='hoy'&&D.length)moments()},3e5);
 
 }</script></body></html>

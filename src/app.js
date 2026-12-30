@@ -75,7 +75,7 @@ function beam(e,a){ // irradiancia directa normal despejada, W/m²: (frente - ho
 }
 
 // ---- Estado
-const SAVE=['cmp','lim','ft','tan','area','face','dose','ui'];
+const SAVE=['cmp','lim','ft','tan','area','face','dose','ui','mg','bed'];
 const cities=[...C.map(c=>({name:c[0],lat:c[1],lon:c[2],alt:c[3],tz:c[4]})),...store.get('solar-ciudades',[])];
 let P=cities[0],W=null,cond=null,D=[],DS=[],DR=null,today=localDay(P.tz),view='hoy';
 {const s=store.get('solar2',{});for(const i of SAVE)if(i in s)$(i).value=s[i];P=cities.find(c=>c.name===s.city)||P}
@@ -132,11 +132,37 @@ function strip(){
   const s=$('st'),w=s.clientWidth;if(!w)return;
   const X=t=>8+t/1435*(w-16),mx=Math.max(1,...D.map(r=>r.ir)),bw=(w-16)/144;let o='';
   for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>qref()?'gr':'line'})"${q>qref()?` opacity="${green(q).toFixed(2)}"`:''}/>`}
+  for(const t of[D.sun.up,D.sun.top,D.sun.dn])if(t!=null)o+=`<path d="M${X(t)} 2V31" stroke="var(--mut)" stroke-dasharray="1 3"/>`;
   for(let t=0;t<1440;t+=w<500?360:180)o+=`<text x="${X(t)}" y="44" text-anchor="${t?'middle':'start'}">${hm(t)}</text>`;
   s.innerHTML=o;s._t=px=>Math.round(clamp((px-8)/(w-16)*1435,0,1435)/5)*5;
   const R=[];let c=null;for(const r of D){if(ratio(r)>qref())c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}
   const L=R.filter(x=>x[1]-x[0]>=10).map(x=>hm(x[0])+' a '+hm(x[1]));
   $('stn').textContent=(L.length?`En verde, IR/UV mayor a ${n1(qref())}: ${L.join(' y ')}. `:`Hoy el IR/UV no supera ${n1(qref())} en ningún momento. `)+'Barra más alta, más infrarrojo.';
+}
+
+// Amanecer, atardecer (borde superior del sol) y mediodía solar, en minutos locales
+function sunTimes(){
+  const mid=Date.parse(today.date+'T00:00Z'),o=offs(mid+432e5,P.tz),el=t=>sunPos(mid+t*6e4-o,P.lat,P.lon);let up=null,dn=null,top=0,m=-99,q=el(0);
+  for(let t=1;t<1440;t++){const e=el(t);if(q<-.27&&e>=-.27)up=t;if(q>=-.27&&e<-.27)dn=t;if(e>m){m=e;top=t}q=e}
+  return{up,top,dn};
+}
+// Franjas de 15 minutos o más que cumplen una condición
+function spans(ok){const R=[];let c=null;for(const r of D){if(ok(r))c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}return R.filter(x=>x[1]-x[0]>=15).map(x=>hm(x[0])+' a '+hm(x[1]))}
+const MLOG='solar-manana';
+function moments(){
+  const g=num('mg',5,180,30),l=store.get(MLOG,{}),m=(l[today.date]||[]).reduce((a,x)=>a+x,0),now=localDay(P.tz).min,s=D.sun;
+  $('mm').textContent=m>=g?`✓ ${m} minutos`:`${m} de ${g} minutos`;$('mp').max=g;$('mp').value=Math.min(m,g);$('mu').hidden=!m;
+  $('mn').textContent=m>=g?'Meta cumplida.':`Salí antes de las 10:00, aunque esté nublado.${now>=600?' Mañana tenés otra oportunidad.':''}`;
+  const b=D.reduce((a,r)=>r.uvb>a.uvb?r:a),v=D.reduce((a,r)=>r.uva+r.uvb>a.uva+a.uvb?r:a),mu=Math.max(...D.map(r=>r.uvi));
+  if(mu<1){$('dm').textContent=$('bm').textContent='Hoy no hay buen momento';$('dn').textContent=$('bn').textContent=`El índice UV llega apenas a ${n1(mu)}.`}
+  else{const u=num('ui',100,50000,8000);let a=b.t,z=b.t;while(D[a/5-1]?.uvb>=.85*b.uvb)a-=5;while(D[z/5+1]?.uvb>=.85*b.uvb)z+=5;
+    const k=minsTo(D,a,u,uiMin);
+    $('dm').textContent=`De ${hm(a)} a ${hm(z)}`;$('dn').textContent=`Es cuando más UVB llega. ${k?`Saliendo a las ${hm(a)}, unos ${k} minutos para ${n1(u,0)} UI.`:`Hoy no se llega a ${n1(u,0)} UI.`}`;
+    const G=spans(r=>r.uvi>=3&&r.uvi<=5);$('bm').textContent=`Más intenso: ${hm(v.t)}`;
+    $('bn').textContent=`Ahí llegan más UVA y UVB juntos. ${G.length?`Gradual, con índice UV de 3 a 5: ${G.join(' y ')}.`:mu<3?'El índice UV no llega a 3, así que el color va a ser poco.':'Hoy no hay una franja gradual larga.'}`}
+  const[h,mi]=($('bed').value||'23:30').split(':').map(Number),bed=h*60+mi,dim=(bed-180+1440)%1440,on=(now-dim+1440)%1440<180;
+  $('nb').classList.toggle('on',on);$('nm').textContent=on?'Bajá las luces':`Bajá las luces a las ${hm(dim)}`;$('nn').textContent=`Son 3 horas antes de dormirte, a las ${hm(bed)}. Aparece acá, con la app abierta: no manda notificaciones.`;
+  $('sun').textContent=[s.up!=null&&'Amanecer '+hm(s.up),'mediodía solar '+hm(s.top),s.dn!=null&&'atardecer '+hm(s.dn)].filter(Boolean).join(' · ');
 }
 
 // ---- Cuentas de dosis
@@ -158,7 +184,7 @@ const maxS=D=>Math.max(...D.map(r=>r.c.S?Math.max(...r.c.S.slice(0,66)):0));
 function viewHoy(){
   const t=T(),r=D[t/5];$('clock').textContent=hm(t);sky(r.e,cond.cloud(t));
   if(view==='hoy'){drawSpec('sp','spn',D,t,r.c.S,'cielo despejado',D.mx);
-    strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal()}
+    strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal();moments()}
   if(view==='graficos')ALL.forEach(k=>drawChart('g'+k,k));
 }
 const LOG='solar-registro';
@@ -216,7 +242,7 @@ function simDraw(){
   $('k2').innerHTML=kpis(r,[[`Para ${n1(num('dose',1,500,30),0)} J/cm² de IR`,a??'No llega',a?'min':''],[`Para ${n1(num('ui',100,50000,8000),0)} UI`,b??'No llega',b?'min':'']]);
 }
 function simReset(){$('date').value=today.date;$('alt').value=P.alt;$('oz').value=Math.round((cond?.ozone||.3)*1000);$('cl').value=0;$('hm').value=60;$('aod').value='.1';$('t2').value=$('t').value}
-function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);headline();render()}
+function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);D.sun=sunTimes();headline();render()}
 function render(){viewHoy();if(view==='tiempos')table();if(view==='simulador')simDraw()}
 let run=0;
 async function load(jump=true){
@@ -244,9 +270,11 @@ $('gps').addEventListener('click',()=>navigator.geolocation.getCurrentPosition(p
 $('t').addEventListener('input',viewHoy);$('t2').addEventListener('input',simDraw);
 for(const i of['cl','hm','date','cmp','aod','alt','oz'])$(i).addEventListener('input',()=>{simCalc();save()});
 $('rs').addEventListener('click',()=>{simReset();simCalc()});
-for(const i of['ft','tan','area','dose','ui','lim'])$(i).addEventListener('input',()=>{save();headline();render()});
+for(const i of['ft','tan','area','dose','ui','lim','mg','bed'])$(i).addEventListener('input',()=>{save();headline();render()});
 $('face').addEventListener('change',()=>{save();recompute();simCalc()});
 $('add').addEventListener('click',()=>{const m=Math.round(num('mins',1,600,15)),t=T(),s=session(D,t,m),l=store.get(LOG,{});(l[today.date]??=[]).push({t,m,ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui)});store.set(LOG,l);goal()});
+$('ma').addEventListener('click',()=>{const l=store.get(MLOG,{});(l[today.date]??=[]).push(10);store.set(MLOG,l);moments()});
+$('mu').addEventListener('click',()=>{const l=store.get(MLOG,{});l[today.date]?.pop();store.set(MLOG,l);moments()});
 $('undo').addEventListener('click',()=>{const l=store.get(LOG,{});l[today.date]?.pop();store.set(LOG,l);goal()});
 const px=e=>e.clientX-e.currentTarget.getBoundingClientRect().left;
 for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]]){for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{hov[id]=$(id)._x?.(px(e));f()});$(id).addEventListener('pointerleave',()=>{hov[id]=null;f()})}
@@ -254,4 +282,4 @@ for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D.length)render()}});ro.observe(document.body);
 go();load();
-setInterval(()=>{if(localDay(P.tz).date!==today.date)load()},6e5);
+setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(view==='hoy'&&D.length)moments()},3e5);

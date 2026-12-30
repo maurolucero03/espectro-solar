@@ -34,6 +34,7 @@ dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:23px;font-weight:600;li
 .soft{background:var(--soft)}
 .goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}.goal svg{width:118px;height:118px}.goal svg text{font-size:24px;font-weight:700;fill:var(--ink)}
 #lv{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 8px}#lv li{border:1px solid var(--mut);border-radius:99px;padding:2px 11px;font-size:14px}#lv .on{background:var(--ir);border-color:var(--ir);color:light-dark(#fff,#1d0b08);font-weight:600}
+.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px}.mom b{display:block;font-size:22px;line-height:1.2;margin:2px 0 4px;font-variant-numeric:tabular-nums}.mom p{margin:0 0 8px}progress{width:100%;height:8px;accent-color:var(--ir)}#nb.on{background:#1b2350;color:#fff7e0;border-radius:10px;padding:12px;margin:-12px}
 .act{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.act input{width:92px}
 .sim{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}.ctl{display:grid;gap:9px;align-content:start}
 .ctl output{float:right;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:12px 0}
@@ -57,13 +58,18 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div class="now"><h2 style="margin:0">Luz que llega a la piel</h2><span class="time" id="clock"></span></div>
 <svg id="st" height="46" role="img" aria-label="Infrarrojo por hora, en verde cuando el cociente IR/UV supera el promedio"></svg>
 <input type="range" id="t" min="0" max="1435" step="5" aria-label="Hora del día">
-<p class="s" id="stn" style="margin:0 0 10px"></p>
+<p class="s" id="stn" style="margin:0"></p><p class="s mut" id="sun" style="margin:0 0 10px"></p>
 <svg id="sp" role="img" aria-label="Espectro solar a la hora elegida"></svg>
 <p class="s mut" id="spn" style="margin:4px 0 0"></p><dl id="k"></dl>
 </div></section>
 <section class="band soft"><div class="in goal"><svg id="ring" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de infrarrojo"></svg>
 <div><h2 id="gh"></h2><ul id="lv"></ul><p id="gp" class="s"></p><p id="wk" class="s"></p><div class="act"><label>Minutos al sol<input type="number" id="mins" min="1" max="600" value="15"></label><button class="go" id="add" type="button">Sumar</button><button id="undo" type="button">Deshacer</button></div><p class="s mut" style="margin:8px 0 0">Es una meta de hábito: la dosis óptima se desconoce. Se cambia en Tiempos y piel.</p></div></div></section>
-<section class="band"><div class="in two" id="main2"></div></section>
+<section class="band"><div class="in"><h2>Momentos de hoy</h2><div class="mom">
+<div><h3>Luz de mañana</h3><b id="mm"></b><progress id="mp" max="30" value="0" aria-label="Avance de la luz de mañana"></progress><p class="s" id="mn"></p><div class="act"><button id="ma" type="button">Sumar 10 min</button><button id="mu" type="button">Deshacer</button></div></div>
+<div><h3>Vitamina D</h3><b id="dm"></b><p class="s" id="dn"></p></div>
+<div><h3>Bronceado</h3><b id="bm"></b><p class="s" id="bn"></p></div>
+<div id="nb"><h3>Noche</h3><b id="nm"></b><p class="s" id="nn"></p></div></div></div></section>
+<section class="band" style="padding-top:0"><div class="in two" id="main2"></div></section>
 </div>
 
 <section class="band" data-v="simulador"><div class="in sim"><div class="ctl">
@@ -88,7 +94,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <label>Piel expuesta<select id="area"><option value=".1">Cara y manos</option><option value=".25" selected>Con remera y short</option><option value=".5">Sin remera</option><option value=".8">Traje de baño</option></select></label>
 <label>Posición<select id="face"><option value="1">De frente al sol</option><option value="0">Acostado</option><option value="2">Caminando</option></select></label>
 <label>Objetivo de IR-A (J/cm²)<input type="number" id="dose" min="1" max="500" value="30"></label>
-<label>Objetivo de vitamina D (UI)<input type="number" id="ui" min="100" max="50000" step="100" value="8000"></label></div>
+<label>Objetivo de vitamina D (UI)<input type="number" id="ui" min="100" max="50000" step="100" value="8000"></label>
+<label>Luz de mañana (min)<input type="number" id="mg" min="5" max="180" value="30"></label>
+<label>Me duermo a las<input type="time" id="bed" value="23:30"></label></div>
 <p class="mut" id="tn"></p>
 <table><thead><tr><th>Salida</th><th>Minutos para el IR</th><th>Minutos para la vitamina D</th><th>UV de la sesión de IR, sobre lo que enrojece tu piel</th></tr></thead><tbody id="tb"></tbody></table>
 <p class="s mut" style="margin-top:12px">Las UI son una estimación gruesa: parten de que un cuarto de la dosis que enrojece, en un cuarto del cuerpo, da unas 1000 UI. La piel frena la producción en sesiones largas, y eso no está calculado. El efecto del bronceado es una aproximación mía.</p></div></section>
@@ -100,6 +108,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div><h3>Nubes</h3><p>Entre 400 y 700 nm uso un ajuste medido bajo nubes. En UV e infrarrojo es una aproximación mía. Es un pronóstico de una zona amplia: una nube suelta sobre vos no aparece.</p></div>
 <div><h3>Infrarrojo en el cuerpo</h3><p>Se calcula lo que llega a la piel, no lo que se absorbe ni su efecto. No hay una dosis diaria establecida para salud: los 30 J/cm² son una meta de hábito que podés cambiar, y no está probado que más sea mejor. En "Caminando" se promedia la piel vertical mientras girás.</p></div>
 <div><h3>Horas en verde</h3><p>Se marcan cuando el cociente IR/UV supera el promedio anual que da el modelo en Buenos Aires con cielo despejado: 8,3 de frente al sol, 6,3 caminando y 6 acostado. Es una referencia propia, no un umbral de salud. La altura de cada barra es cuánto infrarrojo llega.</p></div>
+<div><h3>Vitamina D y bronceado</h3><p>La franja de vitamina D es la de más UVB, que cae cerca del mediodía solar si no hay nubes. Con una sesión corta ahí juntás más con <a href="https://pubmed.ncbi.nlm.nih.gov/26547141/">menos UVA</a>. Para broncearse no hay una hora óptima probada: el UVA <a href="https://pubs.rsc.org/en/content/articlehtml/2013/pp/c2pp25152c">oscurece rápido y dura poco</a>; el color que dura aparece a los días. La franja gradual, con índice UV de 3 a 5, es criterio mío.</p></div>
+<div><h3>Mañana y noche</h3><p>En <a href="https://www.psypost.org/morning-sunlight-shifts-sleep-cycles-earlier-and-boosts-quality/">1.762 personas</a>, más sol antes de las 10 se asoció con dormirse más temprano. No prueba que una cosa cause la otra. Los 30 minutos y las 3 horas antes de dormir son metas de hábito.</p></div>
 <div><h3>Cuidado</h3><p>No mires el sol directamente, tampoco cuando está bajo. El infrarrojo no protege del daño del UV.</p></div>
 <p class="s">Fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> y <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> (pronóstico) · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4745411">Barolet, 2016 (IR-A y piel)</a> · <a href="https://dalspace.library.dal.ca/handle/10222/26393">Bartlett, 1998 (nubes)</a> · <a href="https://dminder.info/science">DMinder (dosis por tipo de piel)</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.9.3/reference/generated/pvlib.spectrum.spectrl2.html">SPECTRL2 en pvlib</a></p>
 </div></section>
