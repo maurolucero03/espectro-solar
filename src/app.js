@@ -181,7 +181,7 @@ function clock(){
   o+=`<path d="M${pt(now,46)}L${pt(now,176)}" stroke="var(--ink)" stroke-width="2"/><circle cx="${pt(now,168).split(' ')[0]}" cy="${pt(now,168).split(' ')[1]}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="200" y="207" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--ink)">${hm(now)}</text>`;
   $('ck').innerHTML=o;
   $('hl').innerHTML=HORM.map((h,i)=>{const p=hTimes(h)[1];return`<li><button type="button" data-i="${i}" aria-pressed="${sel===i}"><i style="background:var(--c${i%8})"></i><strong>${esc(h.n)}</strong><b>~${hm(p)}</b><span>${esc(h.t)}</span></button>${sel===i?`<p class="s">${esc(h.d)} ${{reloj:'Sigue tu horario habitual y tarda días en correrse.',sueño:'Se corre con la hora en que dormís esa noche.',mixto:'Depende del sueño y de las comidas.'}[h.k]} Respaldo: ${h.f}. ${h.src.map((u,j)=>`<a href="${u}">Fuente ${j+1}</a>`).join(' · ')}</p>`:''}</li>`}).join('')+`<li class="s mut" style="padding:8px 6px">Anillo de afuera: amarillo, de día; azul, de noche. Línea gris: tu sueño. Círculo: el pico. Donde el color se apaga, el horario es aproximado.</li>`;
-  $('ho').innerHTML=HOUT.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('');
+  $('ho').innerHTML=HOUT.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])} ${x[2].map((u,j)=>`<a href="${u}">Fuente ${j+1}</a>`).join(' · ')}</li>`).join('');
 }
 
 // ---- Cuentas de dosis
