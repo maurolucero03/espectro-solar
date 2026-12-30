@@ -118,10 +118,24 @@ function drawChart(id,k){
   const line=V=>{let d='',pen=0;D.forEach((r,j)=>{if(r.t<a||r.t>z||V[j]==null){pen=0;return}d+=(pen?'L':'M')+X(r.t).toFixed(1)+','+Y(V[j]).toFixed(1);pen=1});return d};
   let o=win.map(q=>`<rect x="${X(q[0])}" y="${top}" width="${X(q[1])-X(q[0])}" height="${b-top}" fill="#ffcf24" opacity=".35"/>`).join('');
   o+=`<path d="M${l} ${b}H${w}" stroke="var(--line)"/><text x="0" y="${top+7}">${n1(mx/1.05,mx<1?2:mx<10?1:0)}</text><text x="0" y="${b}">0</text><path d="${line(R)}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="${line(V)}" fill="none" stroke="var(--${c})" stroke-width="2"/>`;
+  if(k==='q'&&mx>QREF)o+=`<path d="M${l} ${Y(QREF)}H${w}" stroke="var(--gr)" stroke-width="1.5"/>`;
   const st=w<500?240:120;for(let t=Math.ceil(a/st)*st;t<=z;t+=st)o+=`<text x="${X(t)}" y="104" text-anchor="middle">${hm(t)}</text>`;
   const t=T(),v=V[t/5];if(t>=a&&t<=z){o+=`<path d="M${X(t)} ${top}V${b}" stroke="var(--ink)"/>`;if(v!=null)o+=`<circle cx="${X(t)}" cy="${Y(v)}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`}
   s.innerHTML=o;s._t=px=>Math.round(clamp(a+(px-l)/(w-l-4)*(z-a),a,z)/5)*5;
   $(id+'v').textContent=hm(t)+': '+(v==null?'sol muy bajo':n1(v,dg)+(u?' '+u:''));
+}
+
+// Franja del día: alto = infrarrojo que llega; verde = IR/UV sobre el promedio, más intenso cuanto mayor
+const QREF=8.3,ratio=r=>r.e>=5?rat(r.ir,r.uv)??0:0,green=q=>clamp(.35+.65*Math.log(q/QREF)/Math.log(3),.35,1);
+function strip(){
+  const s=$('st'),w=s.clientWidth;if(!w)return;
+  const X=t=>8+t/1435*(w-16),mx=Math.max(1,...D.map(r=>r.ir)),bw=(w-16)/144;let o='';
+  for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>QREF?'gr':'line'})"${q>QREF?` opacity="${green(q).toFixed(2)}"`:''}/>`}
+  for(let t=0;t<1440;t+=w<500?360:180)o+=`<text x="${X(t)}" y="44" text-anchor="${t?'middle':'start'}">${hm(t)}</text>`;
+  s.innerHTML=o;s._t=px=>Math.round(clamp((px-8)/(w-16)*1435,0,1435)/5)*5;
+  const R=[];let c=null;for(const r of D){if(ratio(r)>QREF)c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}
+  const L=R.filter(x=>x[1]-x[0]>=10).map(x=>hm(x[0])+' a '+hm(x[1]));
+  $('stn').textContent=(L.length?`En verde, IR/UV mayor a ${n1(QREF)}: ${L.join(' y ')}. `:`Hoy el IR/UV no supera ${n1(QREF)} en ningún momento. `)+'Barra más alta, más infrarrojo.';
 }
 
 // ---- Cuentas de dosis
@@ -143,7 +157,7 @@ const maxS=D=>Math.max(...D.map(r=>r.c.S?Math.max(...r.c.S.slice(0,66)):0));
 function viewHoy(){
   const t=T(),r=D[t/5];$('clock').textContent=hm(t);sky(r.e,cond.cloud(t));
   if(view==='hoy'){drawSpec('sp','spn',D,t,r.c.S,'cielo despejado',D.mx);
-    $('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal()}
+    strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal()}
   if(view==='graficos')ALL.forEach(k=>drawChart('g'+k,k));
 }
 const LOG='solar-registro';
@@ -235,7 +249,7 @@ $('add').addEventListener('click',()=>{const m=Math.round(num('mins',1,600,15)),
 $('undo').addEventListener('click',()=>{const l=store.get(LOG,{});l[today.date]?.pop();store.set(LOG,l);goal()});
 const px=e=>e.clientX-e.currentTarget.getBoundingClientRect().left;
 for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]]){for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{hov[id]=$(id)._x?.(px(e));f()});$(id).addEventListener('pointerleave',()=>{hov[id]=null;f()})}
-for(const id of[...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{$('t').value=$(id)._t(px(e));viewHoy()});
+for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{$('t').value=$(id)._t(px(e));viewHoy()});
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D.length)render()}});ro.observe(document.body);
 go();load();

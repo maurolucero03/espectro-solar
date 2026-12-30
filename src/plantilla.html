@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17130c);--ink:light-dark(#1d1708,#f7f0e0);--mut:light-dark(#645b46,#b9ae97);--line:light-dark(#e4dcc8,#3a3224);--soft:light-dark(#fff4c9,#2b2413);--ir:light-dark(#c9342b,#eb6263);--uv:light-dark(#6a4ce2,#9887ef);--rb:light-dark(#00b894,#00a888)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130c);--ink:light-dark(#1d1708,#f7f0e0);--mut:light-dark(#645b46,#b9ae97);--line:light-dark(#e4dcc8,#3a3224);--soft:light-dark(#fff4c9,#2b2413);--ir:light-dark(#c9342b,#eb6263);--uv:light-dark(#6a4ce2,#9887ef);--rb:light-dark(#00b894,#00a888);--gr:light-dark(#008a17,#35d04c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -55,7 +55,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div data-v="hoy">
 <section class="band"><div class="in">
 <div class="now"><h2 style="margin:0">Luz que llega a la piel</h2><span class="time" id="clock"></span></div>
+<svg id="st" height="46" role="img" aria-label="Infrarrojo por hora, en verde cuando el cociente IR/UV supera el promedio"></svg>
 <input type="range" id="t" min="0" max="1435" step="5" aria-label="Hora del día">
+<p class="s" id="stn" style="margin:0 0 10px"></p>
 <svg id="sp" role="img" aria-label="Espectro solar a la hora elegida"></svg>
 <p class="s mut" id="spn" style="margin:4px 0 0"></p><dl id="k"></dl>
 </div></section>
@@ -97,6 +99,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <div><h3>Espectro</h3><p>Modelo SPECTRL2 de cielo despejado. Empieza en 300 nm, por eso el UVB no incluye de 280 a 300 nm. El índice UV lleva una corrección de 1,23. Con el sol a menos de 10° es menos confiable.</p></div>
 <div><h3>Nubes</h3><p>Entre 400 y 700 nm uso un ajuste medido bajo nubes. En UV e infrarrojo es una aproximación mía. Es un pronóstico de una zona amplia: una nube suelta sobre vos no aparece.</p></div>
 <div><h3>Infrarrojo en el cuerpo</h3><p>Se calcula lo que llega a la piel, no lo que se absorbe ni su efecto. No hay una dosis diaria establecida para salud: los 30 J/cm² son una meta de hábito que podés cambiar, y no está probado que más sea mejor. En "Caminando" se promedia la piel vertical mientras girás.</p></div>
+<div><h3>Horas en verde</h3><p>Se marcan cuando el cociente IR/UV supera 8,3, el promedio anual que da el modelo en Buenos Aires, despejado y de frente al sol. Es una referencia propia, no un umbral de salud. La altura de cada barra es cuánto infrarrojo llega.</p></div>
 <div><h3>Cuidado</h3><p>No mires el sol directamente, tampoco cuando está bajo. El infrarrojo no protege del daño del UV.</p></div>
 <p class="s">Fuentes: <a href="https://open-meteo.com/">Open-Meteo</a> y <a href="https://atmosphere.copernicus.eu/">Copernicus CAMS</a> (pronóstico) · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4745411">Barolet, 2016 (IR-A y piel)</a> · <a href="https://dalspace.library.dal.ca/handle/10222/26393">Bartlett, 1998 (nubes)</a> · <a href="https://dminder.info/science">DMinder (dosis por tipo de piel)</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.9.3/reference/generated/pvlib.spectrum.spectrl2.html">SPECTRL2 en pvlib</a></p>
 </div></section>
