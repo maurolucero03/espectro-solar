@@ -318,12 +318,19 @@ function cloudFromUV(r){
 function pw(T,rh){const K=T+273.15,th=K/273.15;return Math.max(.1,.1*(.4976+1.5265*th+Math.exp(13.6897*th-14.9188*th**3))*(216.7*rh/(100*K)*Math.exp(22.330-49.140*100/K-10.922*(100/K)**2-.39015*K/100)))}
 async function getJSON(u){const c=new AbortController(),k=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}}
 let snap=null;
+// Respaldo si Open-Meteo no responde: MET Norway (CC BY 4.0). Solo da desde la hora actual en adelante
+async function metNo(P,date){
+  const j=await getJSON(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${P.lat.toFixed(2)}&lon=${P.lon.toFixed(2)}`),d0=Date.parse(date+'T00:00Z'),o={temp:Array(25).fill(null),rh:Array(25).fill(null),cc:Array(25).fill(null)};
+  for(const x of j.properties.timeseries){const ms=Date.parse(x.time),i=Math.round((ms+offs(ms,P.tz)-d0)/36e5),q=x.data.instant.details;if(i>=0&&i<25){o.temp[i]=q.air_temperature??null;o.rh[i]=q.relative_humidity??null;o.cc[i]=q.cloud_area_fraction??null}}
+  return o.temp.some(v=>v!=null)?o:null;
+}
 async function weather(P,date){ // -> {uv,uvc,aod,(temp,rh,cc,ghi,dni)} del día, 24 horas, o null
   const ll=`latitude=${P.lat}&longitude=${P.lon}&timezone=auto&${date<localDay(P.tz).date?`start_date=${date}&end_date=${dayAdd(date,1)}`:'forecast_days=2'}`,out={live:false};
   const day=(h,k)=>{const i=h.time.indexOf(date+'T00:00');return i<0||!h[k]?null:h[k].slice(i,i+25)};
   const[a,w]=await Promise.allSettled([getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?${ll}&hourly=uv_index,uv_index_clear_sky,aerosol_optical_depth`),getJSON(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=temperature_2m,relative_humidity_2m,cloud_cover,shortwave_radiation,direct_normal_irradiance`)]);
   if(a.value?.hourly){const h=a.value.hourly;Object.assign(out,{live:true,uv:day(h,'uv_index'),uvc:day(h,'uv_index_clear_sky'),aod:day(h,'aerosol_optical_depth')})}
   if(w.value?.hourly){const h=w.value.hourly;Object.assign(out,{live:true,temp:day(h,'temperature_2m'),rh:day(h,'relative_humidity_2m'),cc:day(h,'cloud_cover'),ghi:day(h,'shortwave_radiation'),dni:day(h,'direct_normal_irradiance')})}
+  if(!out.temp&&!window.claude&&date>=localDay(P.tz).date){try{const m=await metNo(P,date);if(m)Object.assign(out,m,{met:true,live:true})}catch{}}
   if(!out.uv){ // copia guardada junto a la página
     try{snap??=await getJSON('clima.json')}catch{snap=[]}
     const q=snap.find(x=>x.ciudad===P.name);
@@ -336,7 +343,7 @@ const hourly=(A,t,d)=>{if(!A)return d;const i=clamp(t/60,0,A.length-1),a=A[Math.
 function conditions(P,date,w){ // arma los parámetros del modelo desde el clima
   const mid=Date.parse(date+'T00:00Z'),o=offs(mid+432e5,P.tz),doy=doyOf(date),el=t=>sunPos(mid+t*6e4-o,P.lat,P.lon);
   const aod=t=>clamp(hourly(w?.aod,t,.09)*1.115,.02,1.5);
-  const water=t=>w?.temp&&w?.rh?pw(hourly(w.temp,t,20),hourly(w.rh,t,60)):1.5*Math.exp(-P.alt/2200);
+  const water=t=>{const T=hourly(w?.temp,t,null),h=hourly(w?.rh,t,null);return T!=null&&h!=null?pw(T,h):1.5*Math.exp(-P.alt/2200)};
   let oz=ozone(P.lat,P.lon,doy),ozd=false,top=-1;
   if(w?.uvc){for(let i=0;i<24;i++)if(w.uvc[i]!=null&&(top<0||w.uvc[i]>w.uvc[top]))top=i;
     if(top>=0&&w.uvc[top]>=1){let a=.12,b=.55;const e=el(top*60);for(let k=0;k<22;k++){const m=(a+b)/2;uvClear(e,m,aod(top*60),P.alt,doy)>w.uvc[top]?a=m:b=m}oz=clamp((a+b)/2,.18,.48);ozd=true}}
@@ -626,10 +633,11 @@ function now(){
 }
 function headline(){windows();if(view==='momentos')moments()}
 function dayData(r,t){
-  const s=D.sun,c=cond.cloud(t),h=k=>W?.[k]?n1(hourly(W[k],t,0),0):null,row=L=>L.filter(x=>x[1]!=null).map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]} <small>${x[2]||''}</small></dd></div>`).join('');
+  const s=D.sun,c=cond.cloud(t),h=k=>{const A=W?.[k],i=t/60,v=A&&(hourly(A,t,null)??A[Math.ceil(i)]??A[Math.floor(i)]);return v==null?null:n1(v,0)},row=L=>L.filter(x=>x[1]!=null).map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]} <small>${x[2]||''}</small></dd></div>`).join('');
   $('kh').textContent=hm(t);$('k').innerHTML=kpis(r);
   $('k3').innerHTML=row([['Cielo',r.e>0?`<span class="w">${cloudWord(c)}</span>`:'<span class="w">de noche</span>'],['Temperatura',h('temp'),'°C'],['Humedad',h('rh'),'%'],['Nubes',h('cc'),'%'],['Ozono',Math.round(cond.ozone*1000),cond.ozd?'DU':'DU, promedio'],['Amanecer',s.up!=null?hm(s.up):null],['Mediodía solar',hm(s.top)],['Atardecer',s.dn!=null?hm(s.dn):null]]);
-  $('sub').hidden=!!W;
+  const q=[!W&&'Sin pronóstico para hoy: calculado con cielo despejado.',window.claude?'Esta copia no puede consultar el clima. Temperatura, humedad y nubes aparecen en maurolucero03.github.io/espectro-solar.':W&&!W.temp?'No pude traer temperatura, humedad ni nubes: el servicio de clima no respondió. Probá recargar más tarde.':h('temp')==null&&W?.met?'Temperatura, humedad y nubes: solo desde la hora actual en adelante.':''].filter(Boolean).join(' ');
+  $('sub').textContent=q;$('sub').hidden=!q;
 }
 // Simulador
 const simCloud=n=>{const x=n/100;return x<=0?{f:0,cf:1}:{f:Math.min(1,x*1.5),cf:clamp(.75-.65*x,.1,1)}}; // 0 despejado, 100 muy cubierto
@@ -657,7 +665,7 @@ async function load(jump=true){
   const apply=w=>{W=w;cond=conditions(P,today.date,w);
     if(jump){const n=Math.floor(today.min/5)*5;D=buildDay({...cond,facing:facing()});$('t').value=D[n/5].e>=2?n:D.reduce((a,r)=>r.e>a.e?r:a).t}
     simReset();recompute();simCalc();
-    $('src').textContent=!w?'No hay pronóstico disponible para hoy en esta ciudad, así que se muestra un cielo despejado.':(w.live?'Pronóstico en vivo de Open-Meteo y Copernicus (CAMS).':`Pronóstico de Copernicus (CAMS) guardado el ${new Date(w.emitido).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}. Esta vista no puede consultar internet: no trae temperatura ni humedad, y las nubes se deducen de cuánto frenan el UV.`)};
+    $('src').textContent=!w?'No hay pronóstico disponible para hoy en esta ciudad, así que se muestra un cielo despejado.':(w.live?(w.met?'Pronóstico en vivo de Copernicus (CAMS) vía Open-Meteo. Temperatura, humedad y nubes: MET Norway, con licencia CC BY 4.0.':'Pronóstico en vivo de Open-Meteo y Copernicus (CAMS).'):`Pronóstico de Copernicus (CAMS) guardado el ${new Date(w.emitido).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}. Esta vista no puede consultar internet: no trae temperatura ni humedad, y las nubes se deducen de cuánto frenan el UV.`)};
   if(!cond||cond.name!==P.name)apply(null);
   const w=await weather(P,today.date);if(id===run)apply(w);
   if(w?.live){$('otra').hidden=$('ql').hidden=false;$('gps').hidden=!(navigator.geolocation&&!window.claude)}
