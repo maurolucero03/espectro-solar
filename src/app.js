@@ -88,7 +88,7 @@ const col=w=>w<400?'#7a3fd0':w<440?'#5a3de0':w<490?'#2b6df0':w<510?'#12b5c9':w<5
 const hov={};
 function drawSpec(id,note,D,t,ref,refName,mxS){
   const s=$(id),w=s.clientWidth;if(!w)return;
-  const h=clamp(Math.min(w*.4,innerHeight*.3),180,250),l=30,b=h-24,top=38;s.setAttribute('height',h);
+  const h=clamp(Math.min(w*.4,innerHeight*.38),190,360),l=30,b=h-24,top=38;s.setAttribute('height',h);
   const mx=Math.max(.1,mxS),X=v=>l+(v-300)/1100*(w-l-4),Y=v=>b-v/mx*(b-top),S=D[t/5].S||WL.map(()=>0);
   const pts=S=>WL.map((x,i)=>x<=1400?X(x).toFixed(1)+','+Y(S[i]).toFixed(1):'').filter(Boolean).join('L');
   let g='';for(const x of[300,400,430,470,500,535,570,600,650,740,800,1400])g+=`<stop offset="${(x-300)/11}%" stop-color="${col(x+(x<1400?.1:0))}"/>`;
@@ -230,7 +230,7 @@ function bars(id,n,M=METAS[0]){
   const V=[...Array(n)].map((_,i)=>{const d=dayAdd(today.date,i-n+1);return{d,v:total(d,S)[M.k]}}),mx=Math.max(g*1.15,...V.map(x=>x.v)),bw=w/n,Y=v=>B-v/mx*(B-16);
   $(id).innerHTML=V.map((x,i)=>`<g><title>${fecha(x.d)}: ${n1(x.v,M.k==='ui'?0:1)} ${M.u}</title><rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${x.v?`<rect x="${i*bw+bw*.18}" y="${Y(x.v)}" width="${bw*.64}" height="${B-Y(x.v)}" rx="3" fill="var(--${M.c})" opacity="${x.v>=g?1:.5}"/>`:''}<text x="${(i+.5)*bw}" y="${H-2}" text-anchor="middle" ${i===n-1?'style="fill:var(--ink);font-weight:700"':''}>${n>7&&(n-1-i)%2?'':i===n-1?'hoy':fecha(x.d,n>7?{day:'numeric'}:{weekday:'short'})}</text></g>`).join('')+`<path d="M0 ${B}H${w}" stroke="var(--mut)"/><path d="M0 ${Y(g)}H${w}" stroke="var(--ink)" stroke-dasharray="3 4"/>`+V.map((x,i)=>x.v?`<text class="bl" x="${(i+.5)*bw}" y="${Y(x.v)-3}" text-anchor="middle">${n1(x.v,0)}</text>`:'').join('');
 }
-$('metas').innerHTML=METAS.map(M=>`<div class="goal"><svg class="ring" id="r-${M.k}" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de ${M.n}"></svg><div><h2 id="gh-${M.k}"></h2><p id="gp-${M.k}" class="s"></p><p id="wk-${M.k}" class="s"></p></div><svg class="b7" id="b7-${M.k}" height="66" role="img" aria-label="${M.n} de los últimos 7 días contra tu meta"></svg></div>`).join('');
+$('metas').innerHTML=METAS.map(M=>`<div class="goal"><svg class="ring" id="r-${M.k}" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de ${M.n}"></svg><div><h2 id="gh-${M.k}"></h2><p id="gp-${M.k}" class="s"></p><p id="wk-${M.k}" class="s"></p></div><svg class="b7" id="b7-${M.k}" height="58" role="img" aria-label="${M.n} de los últimos 7 días contra tu meta"></svg></div>`).join('');
 function goal(){
   const S=sesiones(),h=total(today.date,S),t=T();
   for(const M of METAS){
@@ -334,7 +334,7 @@ function advice(r,t){
 }
 function now(){
   const t=clamp(Math.floor(localDay(P.tz).min/5)*5,0,1435),r=D[t/5],q=ratio(r);
-  const tile=(n,i,txt)=>`<div class="tile"><h2>${n}</h2><b>${i<0?txt:LV[i]}</b><span>${i<0?'':txt}</span><span class="mt" aria-hidden="true">${LV.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</span></div>`;
+  const tile=(n,i,txt)=>`<div class="tile"><h2>${n}</h2><b>${i<0?txt:LV[i]}</b><span class="mt" aria-hidden="true">${LV.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</span><span>${i<0?'':txt}</span></div>`;
   $('nh').textContent=`Ahora, ${hm(t)}`;
   $('nt').innerHTML=tile('Nivel UV',r.e>0?uvL(r.uvi):-1,r.e>0?`Índice ${n1(r.uvi)}`:'Sin sol')+tile('Ratio IR/UV',q>0?qL(q):-1,q>0?`${n1(q)}, promedio ${n1(qref())}`:r.e>0?'Sol muy bajo':'Sin sol');
   $('nd').textContent=advice(r,t);
