@@ -37,8 +37,7 @@ dt{font-size:14px;color:var(--mut)}dd{margin:0;font-size:23px;font-weight:600;li
 #run{display:inline-block;background:#1d1708;color:#ffcf24;border-radius:99px;padding:6px 14px;margin:8px 0 2px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
 .fb{font-size:16px!important;position:relative;border:1px solid var(--mut);border-radius:9px;padding:9px 16px;min-height:44px;display:inline-flex!important;align-items:center;font-weight:600;cursor:pointer}.fb input{position:absolute;inset:0;opacity:0;cursor:pointer}.fb:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 #sl,#al{list-style:none;padding:0;margin:8px 0 22px}#sl li,#al li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-bottom:1px solid var(--line);padding:10px 0}#sl span,#al span{grid-column:1;font-size:14px}#sl button,#al button{grid-column:2;grid-row:1/4;align-self:center}button:disabled{opacity:.5}
-.goal{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,340px);gap:8px 22px;align-items:center}#ring{width:118px;height:118px}#ring text{font-size:24px;font-weight:700;fill:var(--ink)}
-#lv{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 8px}#lv li{border:1px solid var(--mut);border-radius:99px;padding:2px 11px;font-size:14px}#lv .on{background:var(--ir);border-color:var(--ir);color:light-dark(#fff,#1d0b08);font-weight:600}
+.metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px 48px}.goal{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;gap:12px 20px;align-items:center}.goal h2{font-size:clamp(19px,2vw,23px)}.b7{grid-column:1/3;--hb:var(--soft)}.bl{paint-order:stroke;stroke:var(--hb,var(--bg));stroke-width:5px;pointer-events:none}.ring{width:118px;height:118px}.ring text{font-size:24px;font-weight:700;fill:var(--ink)}
 .mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 28px}.mom b{display:block;font-size:22px;line-height:1.2;margin:2px 0 4px;font-variant-numeric:tabular-nums}.mom p{margin:0 0 8px}progress{width:100%;height:8px;accent-color:var(--ir)}#nb.on{background:#1b2350;color:#fff7e0;border-radius:10px;padding:12px;margin:-12px}
 .rel{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;align-items:start}#ck{max-width:460px;margin:0 auto}#ck text{font-size:13px}#hl{list-style:none;padding:0;margin:0 0 12px}#hl button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;width:100%;height:auto;min-height:44px;padding:8px 6px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400}#hl i{width:14px;height:14px;border-radius:4px}#hl b{font-variant-numeric:tabular-nums}#hl span{grid-column:2/4;font-size:14px;color:var(--mut)}#hl [aria-pressed=true]{background:var(--soft)}#hl p{margin:4px 6px 10px}
 :root{--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05);--c4:light-dark(#ee7fac,#e24d8b);--c5:light-dark(#008a17,#0aac23);--c6:light-dark(#6a4ce2,#9887ef);--c7:light-dark(#ec4647,#eb6263)}
@@ -49,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 td i{display:block;height:7px;border-radius:0 4px 4px 0;margin-top:3px}
 summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 .plot dl{grid-template-columns:repeat(4,1fr)}
-@media(max-width:760px){.goal{grid-template-columns:auto minmax(0,1fr)}#b7{grid-column:1/3}.rel{grid-template-columns:minmax(0,1fr)}.sim{grid-template-columns:minmax(0,1fr);gap:10px}.plot{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}.ctl{grid-template-columns:1fr 1fr}.plot dl{grid-template-columns:repeat(4,1fr);gap:4px 8px}.plot dd{font-size:18px}.plot dt{font-size:13px}table{font-size:14px}}
+@media(max-width:760px){.rel{grid-template-columns:minmax(0,1fr)}.sim{grid-template-columns:minmax(0,1fr);gap:10px}.plot{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}.ctl{grid-template-columns:1fr 1fr}.plot dl{grid-template-columns:repeat(4,1fr);gap:4px 8px}.plot dd{font-size:18px}.plot dt{font-size:13px}table{font-size:14px}}
 </style></head><body>
 <header class="band" id="hd"><div class="in">
 <nav id="nav" aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#sesiones">Sesiones</a><a href="#simulador">Simulador</a><a href="#reloj">Reloj</a><a href="#graficos">Gráficos</a><a href="#tiempos">Tiempos y piel</a><a href="#datos">Datos</a></nav><a id="run" href="#sesiones" hidden></a>
@@ -69,8 +68,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}a{color:inherit}
 <svg id="sp" role="img" aria-label="Espectro solar a la hora elegida"></svg>
 <p class="s mut" id="spn" style="margin:4px 0 0"></p>
 </div></section>
-<section class="band soft"><div class="in goal"><svg id="ring" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de infrarrojo"></svg>
-<div><h2 id="gh"></h2><ul id="lv"></ul><p id="gp" class="s"></p><p id="wk" class="s"></p><p class="s mut" style="margin:0">Meta de hábito: la dosis óptima se desconoce.</p></div><svg id="b7" height="96" role="img" aria-label="Infrarrojo de los últimos 7 días contra tu meta"></svg></div></section>
+<section class="band soft"><div class="in"><div class="metas" id="metas"></div><p class="s mut" style="margin:12px 0 0">Son metas de hábito, las cambiás en Tiempos y piel. La dosis óptima de infrarrojo se desconoce.</p></div></section>
 <section class="band"><div class="in"><h2>Momentos de hoy</h2><div class="mom">
 <div><h3>Luz de mañana</h3><b id="mm"></b><progress id="mp" max="30" value="0" aria-label="Avance de la luz de mañana"></progress><p class="s" id="mn"></p></div>
 <div><h3>Vitamina D</h3><b id="dm"></b><p class="s" id="dn"></p></div>
@@ -503,23 +501,26 @@ const dayAdd=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*864e5).toISOString().slic
 const total=(d,S=sesiones())=>S.filter(x=>x.date===d).reduce((a,x)=>({ir:a.ir+x.ir,uv:a.uv+x.uv,ui:a.ui+x.ui,m:a.m+x.m,n:a.n+1}),{ir:0,uv:0,ui:0,m:0,n:0});
 const morning=d=>sesiones().filter(x=>x.date===d).reduce((a,x)=>a+clamp(600-x.t,0,x.m),0)+(store.get(MLOG,{})[d]||[]).reduce((a,x)=>a+x,0);
 const fecha=(d,o={weekday:'short',day:'numeric',month:'numeric'})=>new Date(d+'T00:00Z').toLocaleDateString('es-AR',{...o,timeZone:'UTC'});
-function bars(id,n){
-  const g=num('dose',1,500,30),S=sesiones(),w=$(id).clientWidth;if(!w)return;
-  const V=[...Array(n)].map((_,i)=>{const d=dayAdd(today.date,i-n+1);return{d,v:total(d,S).ir}}),mx=Math.max(g*1.15,...V.map(x=>x.v)),bw=w/n,Y=v=>78-v/mx*62;
-  $(id).innerHTML=V.map((x,i)=>`<g><title>${fecha(x.d)}: ${n1(x.v)} J/cm²</title><rect x="${i*bw}" y="0" width="${bw}" height="96" fill="transparent"/>${x.v?`<rect x="${i*bw+bw*.18}" y="${Y(x.v)}" width="${bw*.64}" height="${78-Y(x.v)}" rx="3" fill="var(--ir)" opacity="${x.v>=g?1:.5}"/><text x="${(i+.5)*bw}" y="${Y(x.v)-3}" text-anchor="middle">${n1(x.v,0)}</text>`:''}<text x="${(i+.5)*bw}" y="94" text-anchor="middle" ${i===n-1?'style="fill:var(--ink);font-weight:700"':''}>${n>7&&(n-1-i)%2?'':i===n-1?'hoy':fecha(x.d,n>7?{day:'numeric'}:{weekday:'short'})}</text></g>`).join('')+`<path d="M0 78H${w}" stroke="var(--mut)"/><path d="M0 ${Y(g)}H${w}" stroke="var(--ink)" stroke-dasharray="3 4"/>`;
+const METAS=[{k:'ir',i:'dose',def:30,lo:1,hi:500,u:'J/cm²',n:'infrarrojo',c:'ir',f:(D,t)=>irMin(D,t)},{k:'ui',i:'ui',def:8000,lo:100,hi:50000,u:'UI',n:'vitamina D',c:'uv',f:(D,t)=>uiMin(D,t)}];
+const metaDe=M=>num(M.i,M.lo,M.hi,M.def);
+function bars(id,n,M=METAS[0]){
+  const g=metaDe(M),S=sesiones(),w=$(id).clientWidth;if(!w)return;
+  const V=[...Array(n)].map((_,i)=>{const d=dayAdd(today.date,i-n+1);return{d,v:total(d,S)[M.k]}}),mx=Math.max(g*1.15,...V.map(x=>x.v)),bw=w/n,Y=v=>78-v/mx*62;
+  $(id).innerHTML=V.map((x,i)=>`<g><title>${fecha(x.d)}: ${n1(x.v,M.k==='ui'?0:1)} ${M.u}</title><rect x="${i*bw}" y="0" width="${bw}" height="96" fill="transparent"/>${x.v?`<rect x="${i*bw+bw*.18}" y="${Y(x.v)}" width="${bw*.64}" height="${78-Y(x.v)}" rx="3" fill="var(--${M.c})" opacity="${x.v>=g?1:.5}"/>`:''}<text x="${(i+.5)*bw}" y="94" text-anchor="middle" ${i===n-1?'style="fill:var(--ink);font-weight:700"':''}>${n>7&&(n-1-i)%2?'':i===n-1?'hoy':fecha(x.d,n>7?{day:'numeric'}:{weekday:'short'})}</text></g>`).join('')+`<path d="M0 78H${w}" stroke="var(--mut)"/><path d="M0 ${Y(g)}H${w}" stroke="var(--ink)" stroke-dasharray="3 4"/>`+V.map((x,i)=>x.v?`<text class="bl" x="${(i+.5)*bw}" y="${Y(x.v)-3}" text-anchor="middle">${n1(x.v,0)}</text>`:'').join('');
 }
+$('metas').innerHTML=METAS.map(M=>`<div class="goal"><svg class="ring" id="r-${M.k}" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de ${M.n}"></svg><div><h2 id="gh-${M.k}"></h2><p id="gp-${M.k}" class="s"></p><p id="wk-${M.k}" class="s"></p></div><svg class="b7" id="b7-${M.k}" height="96" role="img" aria-label="${M.n} de los últimos 7 días contra tu meta"></svg></div>`).join('');
 function goal(){
-  const S=sesiones(),g=num('dose',1,500,30),h=total(today.date,S),s=h.ir,k=clamp(s/g,0,1),t=T();
-  $('ring').innerHTML=`<circle cx="59" cy="59" r="49" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="59" cy="59" r="49" fill="none" stroke="var(--ir)" stroke-width="13" pathLength="100" stroke-dasharray="${k*100} 100" transform="rotate(-90 59 59)"/><text x="59" y="67" text-anchor="middle">${Math.round(s/g*100)} %</text>`;
-  $('gh').textContent=`${n1(s,0)} de ${n1(g,0)} J/cm² de infrarrojo hoy`;
-  const m=s<g?minsTo(D,t,g-s,irMin):0;
-  $('lv').innerHTML=[['Arranque',.5],['Meta',1],['Extra',2]].map(([n,f])=>`<li class="${s>=g*f?'on':''}">${s>=g*f?'✓ ':''}${n} ${n1(g*f,0)}</li>`).join('');
-  $('gp').textContent=(s>=g?'Objetivo cumplido. ':m?`Saliendo a las ${hm(t)} te ${m==1?'falta 1 minuto':`faltan ${m} minutos`} al sol. `:`Saliendo a las ${hm(t)} no llegás antes de que se vaya el sol. `)+(h.n?`Hoy sumaste ${n1(h.uv/100,2)} SED de UV y unas ${n1(h.ui,0)} UI.`:'');
-  const wk=[...Array(7)].map((_,i)=>total(dayAdd(today.date,i-6),S).ir),ok=wk.filter(v=>v>=g).length;
-  const seven=[...Array(7)].map((_,i)=>total(dayAdd(today.date,i-7),S).ir),av=seven.reduce((a,x)=>a+x,0)/7;
-  let st=0,d=wk[6]>=g?today.date:dayAdd(today.date,-1);while(total(d,S).ir>=g){st++;d=dayAdd(d,-1)}
-  $('wk').textContent=`Semana: ${ok} de 5 días cumplidos${ok>=5?', lograda':''}.${st>1?` Racha: ${st} días seguidos.`:''}${av?` Hoy vas ${s>=av?'por encima':'por debajo'} de tu promedio diario de la semana anterior (${n1(av,0)} J/cm²).`:''}`;
-  bars('b7',7);
+  const S=sesiones(),h=total(today.date,S),t=T();
+  for(const M of METAS){
+    const g=metaDe(M),s=h[M.k],V=d=>total(d,S)[M.k],m=s<g?minsTo(D,t,g-s,M.f):0;
+    $('r-'+M.k).innerHTML=`<circle cx="59" cy="59" r="49" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="59" cy="59" r="49" fill="none" stroke="var(--${M.c})" stroke-width="13" pathLength="100" stroke-dasharray="${clamp(s/g,0,1)*100} 100" transform="rotate(-90 59 59)"/><text x="59" y="67" text-anchor="middle">${Math.round(s/g*100)} %</text>`;
+    $('gh-'+M.k).textContent=`${n1(s,0)} de ${n1(g,0)} ${M.u} de ${M.n}`;
+    $('gp-'+M.k).textContent=s>=g?'Objetivo cumplido.':m?`Saliendo a las ${hm(t)} te ${m==1?'falta 1 minuto':`faltan ${m} minutos`} al sol.`:`Saliendo a las ${hm(t)} no llegás antes de que se vaya el sol.`;
+    const ok=[...Array(7)].filter((_,i)=>V(dayAdd(today.date,i-6))>=g).length,av=[...Array(7)].reduce((a,_,i)=>a+V(dayAdd(today.date,i-7)),0)/7;
+    let st=0,d=s>=g?today.date:dayAdd(today.date,-1);while(V(d)>=g){st++;d=dayAdd(d,-1)}
+    $('wk-'+M.k).textContent=`Semana: ${ok} de 5 días cumplidos${ok>=5?', lograda':''}.${st>1?` Racha: ${st} días seguidos.`:''}${av?` Hoy vas ${s>=av?'por encima':'por debajo'} de tu promedio diario de la semana anterior (${n1(av,0)} ${M.u}).`:''}`;
+    bars('b7-'+M.k,7,M);
+  }
 }
 const cache={};
 async function dayFor(date,face,place){ // el día calculado con el clima de esa fecha

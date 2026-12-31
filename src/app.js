@@ -214,23 +214,26 @@ const dayAdd=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*864e5).toISOString().slic
 const total=(d,S=sesiones())=>S.filter(x=>x.date===d).reduce((a,x)=>({ir:a.ir+x.ir,uv:a.uv+x.uv,ui:a.ui+x.ui,m:a.m+x.m,n:a.n+1}),{ir:0,uv:0,ui:0,m:0,n:0});
 const morning=d=>sesiones().filter(x=>x.date===d).reduce((a,x)=>a+clamp(600-x.t,0,x.m),0)+(store.get(MLOG,{})[d]||[]).reduce((a,x)=>a+x,0);
 const fecha=(d,o={weekday:'short',day:'numeric',month:'numeric'})=>new Date(d+'T00:00Z').toLocaleDateString('es-AR',{...o,timeZone:'UTC'});
-function bars(id,n){
-  const g=num('dose',1,500,30),S=sesiones(),w=$(id).clientWidth;if(!w)return;
-  const V=[...Array(n)].map((_,i)=>{const d=dayAdd(today.date,i-n+1);return{d,v:total(d,S).ir}}),mx=Math.max(g*1.15,...V.map(x=>x.v)),bw=w/n,Y=v=>78-v/mx*62;
-  $(id).innerHTML=V.map((x,i)=>`<g><title>${fecha(x.d)}: ${n1(x.v)} J/cm²</title><rect x="${i*bw}" y="0" width="${bw}" height="96" fill="transparent"/>${x.v?`<rect x="${i*bw+bw*.18}" y="${Y(x.v)}" width="${bw*.64}" height="${78-Y(x.v)}" rx="3" fill="var(--ir)" opacity="${x.v>=g?1:.5}"/><text x="${(i+.5)*bw}" y="${Y(x.v)-3}" text-anchor="middle">${n1(x.v,0)}</text>`:''}<text x="${(i+.5)*bw}" y="94" text-anchor="middle" ${i===n-1?'style="fill:var(--ink);font-weight:700"':''}>${n>7&&(n-1-i)%2?'':i===n-1?'hoy':fecha(x.d,n>7?{day:'numeric'}:{weekday:'short'})}</text></g>`).join('')+`<path d="M0 78H${w}" stroke="var(--mut)"/><path d="M0 ${Y(g)}H${w}" stroke="var(--ink)" stroke-dasharray="3 4"/>`;
+const METAS=[{k:'ir',i:'dose',def:30,lo:1,hi:500,u:'J/cm²',n:'infrarrojo',c:'ir',f:(D,t)=>irMin(D,t)},{k:'ui',i:'ui',def:8000,lo:100,hi:50000,u:'UI',n:'vitamina D',c:'uv',f:(D,t)=>uiMin(D,t)}];
+const metaDe=M=>num(M.i,M.lo,M.hi,M.def);
+function bars(id,n,M=METAS[0]){
+  const g=metaDe(M),S=sesiones(),w=$(id).clientWidth;if(!w)return;
+  const V=[...Array(n)].map((_,i)=>{const d=dayAdd(today.date,i-n+1);return{d,v:total(d,S)[M.k]}}),mx=Math.max(g*1.15,...V.map(x=>x.v)),bw=w/n,Y=v=>78-v/mx*62;
+  $(id).innerHTML=V.map((x,i)=>`<g><title>${fecha(x.d)}: ${n1(x.v,M.k==='ui'?0:1)} ${M.u}</title><rect x="${i*bw}" y="0" width="${bw}" height="96" fill="transparent"/>${x.v?`<rect x="${i*bw+bw*.18}" y="${Y(x.v)}" width="${bw*.64}" height="${78-Y(x.v)}" rx="3" fill="var(--${M.c})" opacity="${x.v>=g?1:.5}"/>`:''}<text x="${(i+.5)*bw}" y="94" text-anchor="middle" ${i===n-1?'style="fill:var(--ink);font-weight:700"':''}>${n>7&&(n-1-i)%2?'':i===n-1?'hoy':fecha(x.d,n>7?{day:'numeric'}:{weekday:'short'})}</text></g>`).join('')+`<path d="M0 78H${w}" stroke="var(--mut)"/><path d="M0 ${Y(g)}H${w}" stroke="var(--ink)" stroke-dasharray="3 4"/>`+V.map((x,i)=>x.v?`<text class="bl" x="${(i+.5)*bw}" y="${Y(x.v)-3}" text-anchor="middle">${n1(x.v,0)}</text>`:'').join('');
 }
+$('metas').innerHTML=METAS.map(M=>`<div class="goal"><svg class="ring" id="r-${M.k}" viewBox="0 0 118 118" role="img" aria-label="Avance del objetivo de ${M.n}"></svg><div><h2 id="gh-${M.k}"></h2><p id="gp-${M.k}" class="s"></p><p id="wk-${M.k}" class="s"></p></div><svg class="b7" id="b7-${M.k}" height="96" role="img" aria-label="${M.n} de los últimos 7 días contra tu meta"></svg></div>`).join('');
 function goal(){
-  const S=sesiones(),g=num('dose',1,500,30),h=total(today.date,S),s=h.ir,k=clamp(s/g,0,1),t=T();
-  $('ring').innerHTML=`<circle cx="59" cy="59" r="49" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="59" cy="59" r="49" fill="none" stroke="var(--ir)" stroke-width="13" pathLength="100" stroke-dasharray="${k*100} 100" transform="rotate(-90 59 59)"/><text x="59" y="67" text-anchor="middle">${Math.round(s/g*100)} %</text>`;
-  $('gh').textContent=`${n1(s,0)} de ${n1(g,0)} J/cm² de infrarrojo hoy`;
-  const m=s<g?minsTo(D,t,g-s,irMin):0;
-  $('lv').innerHTML=[['Arranque',.5],['Meta',1],['Extra',2]].map(([n,f])=>`<li class="${s>=g*f?'on':''}">${s>=g*f?'✓ ':''}${n} ${n1(g*f,0)}</li>`).join('');
-  $('gp').textContent=(s>=g?'Objetivo cumplido. ':m?`Saliendo a las ${hm(t)} te ${m==1?'falta 1 minuto':`faltan ${m} minutos`} al sol. `:`Saliendo a las ${hm(t)} no llegás antes de que se vaya el sol. `)+(h.n?`Hoy sumaste ${n1(h.uv/100,2)} SED de UV y unas ${n1(h.ui,0)} UI.`:'');
-  const wk=[...Array(7)].map((_,i)=>total(dayAdd(today.date,i-6),S).ir),ok=wk.filter(v=>v>=g).length;
-  const seven=[...Array(7)].map((_,i)=>total(dayAdd(today.date,i-7),S).ir),av=seven.reduce((a,x)=>a+x,0)/7;
-  let st=0,d=wk[6]>=g?today.date:dayAdd(today.date,-1);while(total(d,S).ir>=g){st++;d=dayAdd(d,-1)}
-  $('wk').textContent=`Semana: ${ok} de 5 días cumplidos${ok>=5?', lograda':''}.${st>1?` Racha: ${st} días seguidos.`:''}${av?` Hoy vas ${s>=av?'por encima':'por debajo'} de tu promedio diario de la semana anterior (${n1(av,0)} J/cm²).`:''}`;
-  bars('b7',7);
+  const S=sesiones(),h=total(today.date,S),t=T();
+  for(const M of METAS){
+    const g=metaDe(M),s=h[M.k],V=d=>total(d,S)[M.k],m=s<g?minsTo(D,t,g-s,M.f):0;
+    $('r-'+M.k).innerHTML=`<circle cx="59" cy="59" r="49" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="59" cy="59" r="49" fill="none" stroke="var(--${M.c})" stroke-width="13" pathLength="100" stroke-dasharray="${clamp(s/g,0,1)*100} 100" transform="rotate(-90 59 59)"/><text x="59" y="67" text-anchor="middle">${Math.round(s/g*100)} %</text>`;
+    $('gh-'+M.k).textContent=`${n1(s,0)} de ${n1(g,0)} ${M.u} de ${M.n}`;
+    $('gp-'+M.k).textContent=s>=g?'Objetivo cumplido.':m?`Saliendo a las ${hm(t)} te ${m==1?'falta 1 minuto':`faltan ${m} minutos`} al sol.`:`Saliendo a las ${hm(t)} no llegás antes de que se vaya el sol.`;
+    const ok=[...Array(7)].filter((_,i)=>V(dayAdd(today.date,i-6))>=g).length,av=[...Array(7)].reduce((a,_,i)=>a+V(dayAdd(today.date,i-7)),0)/7;
+    let st=0,d=s>=g?today.date:dayAdd(today.date,-1);while(V(d)>=g){st++;d=dayAdd(d,-1)}
+    $('wk-'+M.k).textContent=`Semana: ${ok} de 5 días cumplidos${ok>=5?', lograda':''}.${st>1?` Racha: ${st} días seguidos.`:''}${av?` Hoy vas ${s>=av?'por encima':'por debajo'} de tu promedio diario de la semana anterior (${n1(av,0)} ${M.u}).`:''}`;
+    bars('b7-'+M.k,7,M);
+  }
 }
 const cache={};
 async function dayFor(date,face,place){ // el día calculado con el clima de esa fecha
