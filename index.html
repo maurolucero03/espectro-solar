@@ -640,7 +640,7 @@ function simDraw(){
   if(view!=='simulador'||!DS.length)return;
   const t=+$('t2').value,r=DS[t/5],m=$('cmp').value,topr=DS.reduce((a,q)=>q.e>a.e?q:a);
   const[ref,nm]=m==='clear'?[r.c.S,'cielo despejado']:m==='top'?[topr.S,'el sol más alto del día']:[DR[t/5].S,(m==='jun'?'el 21 de junio':'el 21 de diciembre')+' a la misma hora'];
-  $('clock2').textContent=hm(t);$('simc').textContent=P.name;sky(r.e,simCloud(num('cl',0,100,0)));
+  $('clock2').textContent=hm(t);$('simc').textContent=P.name;
   drawSpec('sp2','spn2',DS,t,ref,nm,Math.max(maxS(DS),DR?maxS(DR):0));
   const a=minsTo(DS,t,num('dose',1,500,30),irMin),b=minsTo(DS,t,num('ui',100,50000,8000),uiMin);
   $('k2').innerHTML=kpis(r,[[`Para ${n1(num('dose',1,500,30),0)} J/cm² de IR`,a??'No llega',a?'min':''],[`Para ${n1(num('ui',100,50000,8000),0)} UI`,b??'No llega',b?'min':'']]);
