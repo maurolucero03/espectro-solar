@@ -103,13 +103,13 @@ function drawSpec(id,note,D,t,ref,refName,mxS){
   const v=hov[id];if(v!=null)o+=`<path d="M${X(v)} ${top}V${b}" stroke="var(--ink)"/>`;
   s.innerHTML=o;s._x=px=>clamp(300+(px-l)/(w-l-4)*1100,300,1400);
   const i=v==null?-1:WL.reduce((a,x,j)=>Math.abs(x-v)<Math.abs(WL[a]-v)?j:a,0);
-  $(note).textContent=i<0?(ref?`Línea punteada: ${refName}. `:'')+'Pasá el dedo o el mouse para leer valores.':`${WL[i]} nm: ${n1(S[i],3)} W/m² por nm${ref?`, contra ${n1(ref[i],3)} con ${refName}`:''}.`;
+  $(note).textContent=i<0?(ref?`Línea punteada: ${refName}. `:'')+'Tocá o hacé clic para leer valores.':`${WL[i]} nm: ${n1(S[i],3)} W/m² por nm${ref?`, contra ${n1(ref[i],3)} con ${refName}`:''}.`;
 }
 const rat=(a,b)=>b>1e-6?a/b:null,ok5=(r,v)=>r.e>=5?v:null;
 const CH={ir:['Infrarrojo A que llega','mW/cm²','ir',r=>r.ir,1],q:['Cociente IR/UV','','ink',r=>ok5(r,rat(r.ir,r.uv)),1],uvi:['Índice UV','','uv',r=>r.uvi,1],uva:['UVA','mW/cm²','uv',r=>r.uva,2],uvb:['UVB (300 a 315 nm)','mW/cm²','uv',r=>r.uvb,3],qb:['Cociente IR/UVB','','ink',r=>ok5(r,rat(r.ir,r.uvb)),0],rb:['Cociente rojo/azul','','rb',r=>ok5(r,rat(r.red,r.blue)),2]};
 const panel=(k,p)=>`<div class="pan"><h3>${CH[k][0]}<span id="${p+k}v"></span></h3><svg id="${p+k}" height="108" role="img" aria-label="${CH[k][0]} a lo largo del día"></svg></div>`;
-const HOY=['ir','q'],ALL=['ir','q','uvi','uva','uvb','rb','qb'];
-$('main2').innerHTML=HOY.map(k=>panel(k,'h')).join('');$('all').innerHTML=ALL.map(k=>panel(k,'g')).join('');
+const ALL=['ir','q','uvi','uva','uvb','rb','qb'];
+$('all').innerHTML=ALL.map(k=>panel(k,'g')).join('');
 let win=[];
 function drawChart(id,k){
   const[,u,c,f,dg]=CH[k],s=$(id),w=s.clientWidth;if(!w)return;
@@ -146,22 +146,31 @@ function sunTimes(){
   for(let t=1;t<1440;t++){const e=el(t);if(q<-.27&&e>=-.27)up=t;if(q>=-.27&&e<-.27)dn=t;if(e>m){m=e;top=t}q=e}
   return{up,top,dn};
 }
-// Franjas de 15 minutos o más que cumplen una condición
-function spans(ok){const R=[];let c=null;for(const r of D){if(ok(r))c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}return R.filter(x=>x[1]-x[0]>=15).map(x=>hm(x[0])+' a '+hm(x[1]))}
+// Franjas de 15 minutos o más que cumplen una condición, en minutos
+function runs(ok){const R=[];let c=null;for(const r of D){if(ok(r))c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}return R.filter(x=>x[1]-x[0]>=15)}
+// Franja alrededor del máximo de k donde se mantiene en 85 % o más
+function peak(k,ok=()=>true){const L=D.filter(ok);if(!L.length)return null;const m=L.reduce((a,r)=>r[k]>a[k]?r:a),good=t=>D[t/5]&&ok(D[t/5])&&D[t/5][k]>=.85*m[k];let a=m.t,b=m.t;if(m[k]<=0)return null;while(good(a-5))a-=5;while(good(b+5))b+=5;return[a,b]}
+// Key moments: una fila por momento, con su franja en el día
 function moments(){
-  const g=num('mg',5,180,30),m=Math.round(morning(today.date)),now=localDay(P.tz).min,s=D.sun;
-  $('mm').textContent=m>=g?`✓ ${m} minutos`:`${m} de ${g} minutos`;$('mp').max=g;$('mp').value=Math.min(m,g);
-  $('mn').textContent=m>=g?'Meta cumplida.':`Salí antes de las 10:00, aunque esté nublado.${now>=600?' Mañana tenés otra oportunidad.':''}`;
-  const b=D.reduce((a,r)=>r.uvb>a.uvb?r:a),v=D.reduce((a,r)=>r.uva+r.uvb>a.uva+a.uvb?r:a),mu=Math.max(...D.map(r=>r.uvi));
-  if(mu<1){$('dm').textContent=$('bm').textContent='Hoy no hay buen momento';$('dn').textContent=$('bn').textContent=`El índice UV llega apenas a ${n1(mu)}.`}
-  else{const u=num('ui',100,50000,8000);let a=b.t,z=b.t;while(D[a/5-1]?.uvb>=.85*b.uvb)a-=5;while(D[z/5+1]?.uvb>=.85*b.uvb)z+=5;
-    const k=minsTo(D,a,u,uiMin);
-    $('dm').textContent=`De ${hm(a)} a ${hm(z)}`;$('dn').textContent=`Es cuando más UVB llega. ${k?`Saliendo a las ${hm(a)}, unos ${k} minutos para ${n1(u,0)} UI.`:`Hoy no se llega a ${n1(u,0)} UI.`}`;
-    const G=spans(r=>r.uvi>=3&&r.uvi<=5);$('bm').textContent=`Más intenso: ${hm(v.t)}`;
-    $('bn').textContent=`Ahí llegan más UVA y UVB juntos. ${G.length?`Gradual, con índice UV de 3 a 5: ${G.join(' y ')}.`:mu<3?'El índice UV no llega a 3, así que el color va a ser poco.':'Hoy no hay una franja gradual larga.'}`}
-  const[h,mi]=($('bed').value||'23:30').split(':').map(Number),bed=h*60+mi,dim=(bed-180+1440)%1440,on=(now-dim+1440)%1440<180;
-  $('nb').classList.toggle('on',on);$('nm').textContent=on?'Bajá las luces':`Bajá las luces a las ${hm(dim)}`;$('nn').textContent=`Son 3 horas antes de dormirte, a las ${hm(bed)}. Aparece acá, con la app abierta: no manda notificaciones.`;
-  $('sun').textContent=[s.up!=null&&'Amanecer '+hm(s.up),'mediodía solar '+hm(s.top),s.dn!=null&&'atardecer '+hm(s.dn)].filter(Boolean).join(' · ');
+  const g=num('mg',5,180,30),m=Math.round(morning(today.date)),now=localDay(P.tz).min,s=D.sun,L=num('lim',1,99,99),de=R=>R.map(x=>`${hm(x[0])}\u00a0a\u00a0${hm(x[1])}`).join(' y '),K=[];
+  const mu=Math.max(...D.map(r=>r.uvi)),no='Hoy no hay buen momento',up=s.up??0;
+  K.push(['Luz de mañana','c3',s.up!=null&&up<600?[[up,600]]:[],m>=g?`✓ ${m} minutos`:`${m} de ${g} minutos`,m>=g?'Meta cumplida.':`Salí antes de las 10:00, aunque esté nublado.${now>=600?' Mañana tenés otra oportunidad.':''}`]);
+  const ir=peak('ir',r=>r.e>=5&&r.uvi<=L);
+  K.push(['Más infrarrojo','ir',ir?[ir]:[],ir?de([ir]):no,ir?`Es cuando más IR-A llega a la piel${L<99?', sin pasar el UV máximo que elegiste':''}.`:'El sol casi no sale.']);
+  const q=runs(r=>ratio(r)>qref());
+  K.push(['IR/UV alto','ir',q,q.length?de(q):no,q.length?'Mucho infrarrojo por cada unidad de UV. Son las barras rojas de Hoy.':'El ratio no llega a alto: las nubes o el sol alto lo bajan.']);
+  const b=mu<1?null:peak('uvb');
+  if(b){const u=num('ui',100,50000,8000),k=minsTo(D,b[0],u,uiMin);
+    K.push(['Vitamina D','uv',[b],de([b]),`Es cuando más UVB llega. ${k?`Saliendo a las ${hm(b[0])}, unos ${k} minutos para ${n1(u,0)} UI.`:`Hoy no se llega a ${n1(u,0)} UI.`}`]);
+    const v=D.reduce((a,r)=>r.uva+r.uvb>a.uva+a.uvb?r:a),G=runs(r=>r.uvi>=3&&r.uvi<=5);
+    K.push(['Bronceado','c1',G.length?G:[[v.t-10,v.t+10]],G.length?de(G):`Más intenso: ${hm(v.t)}`,G.length?`Gradual, con índice UV de 3 a 5. Lo más intenso es a las ${hm(v.t)}, cuando más UVA y UVB llegan juntos.`:mu<3?'El índice UV no llega a 3, así que el color va a ser poco.':'Hoy no hay una franja gradual larga.'])}
+  else for(const n of['Vitamina D','Bronceado'])K.push([n,'uv',[],no,`El índice UV llega apenas a ${n1(mu)}.`]);
+  const o=runs(r=>r.e>=-4&&r.e<=6);
+  K.push(['Golden hour','c3',o,o.length?de(o):no,'Sol bajo: la luz más rojiza del día y casi nada de UVB.']);
+  const bed=tm('bed','23:30'),dim=mod(bed-180),on=mod(now-dim)<180;
+  K.push(['Bajar las luces','c0',dim<bed?[[dim,bed]]:[[dim,1440],[0,bed]],on?'Ahora':`Desde las ${hm(dim)}`,`Son 3 horas antes de dormirte, a las ${hm(bed)}. La hora se cambia en Reloj.`]);
+  const act=R=>R.some(x=>now>=x[0]&&now<=x[1]);
+  $('km').innerHTML=K.map(([n,c,R,big,txt])=>`<li><div><h2>${n}${act(R)?' <em>ahora</em>':''}</h2><b>${big}</b></div><div class="tk" aria-hidden="true">${R.map(x=>`<i style="left:${x[0]/14.4}%;width:${Math.max(.8,(x[1]-x[0])/14.4)}%;background:var(--${c})"></i>`).join('')}<s style="left:${now/14.4}%"></s></div><p class="s">${txt}</p></li>`).join('');
 }
 
 // Reloj circadiano: mediodía arriba, medianoche abajo
@@ -200,7 +209,7 @@ const maxS=D=>Math.max(...D.map(r=>r.c.S?Math.max(...r.c.S.slice(0,66)):0));
 function viewHoy(){
   const t=T(),r=D[t/5];$('clock').textContent=hm(t);
   if(view==='hoy'){drawSpec('sp','spn',D,t,r.c.S,'cielo despejado',D.mx);
-    now();strip();$('k').innerHTML=kpis(r);$('kh').textContent=hm(t);HOY.forEach(k=>drawChart('h'+k,k));goal();moments()}
+    now();strip();goal();dayData(r,t)}
   if(view==='graficos')ALL.forEach(k=>drawChart('g'+k,k));
 }
 // ---- Sesiones: se guardan los datos de entrada y el resultado, para poder recalcular
@@ -330,17 +339,12 @@ function now(){
   $('nt').innerHTML=tile('Nivel UV',r.e>0?uvL(r.uvi):-1,r.e>0?`Índice ${n1(r.uvi)}`:'Sin sol')+tile('Ratio IR/UV',q>0?qL(q):-1,q>0?`${n1(q)}, promedio ${n1(qref())}`:r.e>0?'Sol muy bajo':'Sin sol');
   $('nd').textContent=advice(r,t);
 }
-function headline(){
-  const L=windows(),okr=D.filter(r=>r.e>=5&&r.uvi<=L),nowT=Math.floor(today.min/5)*5,left=okr.filter(r=>r.t>=nowT),use=left.length?left:okr,h=$('h');
-  if(!use.length){h.textContent='Hoy el sol casi no sale en '+P.name;$('sub').textContent='';return}
-  const mx=use.reduce((a,r)=>r.ir>a.ir?r:a);let a=mx.t,b=mx.t;
-  const good=t=>t>=0&&t<1440&&use.includes(D[t/5])&&D[t/5].ir>=.85*mx.ir;while(good(a-5))a-=5;while(good(b+5))b+=5;
-  h.textContent=(left.length?`Más infrarrojo: de ${hm(a)} a ${hm(b)}`:`Hoy fue mejor de ${hm(a)} a ${hm(b)}`);
-  const c=cond.cloud(clamp(nowT,0,1435)),r=D[nowT/5],i=Math.round(today.min/60),bits=[];
-  bits.push(`Ahora en ${P.name}: ${r.e>0?cloudWord(c):'de noche'}`);
-  if(W?.temp)bits.push(n1(hourly(W.temp,today.min,0),0)+' °C');if(W?.rh)bits.push('humedad '+n1(hourly(W.rh,today.min,0),0)+' %');if(W?.cc)bits.push('nubes '+n1(hourly(W.cc,today.min,0),0)+' %');
-  if(r.e>0)bits.push('índice UV '+n1(r.uvi));if(cond.ozd)bits.push('ozono ~'+Math.round(cond.ozone*1000)+' DU');
-  $('sub').textContent=bits.join(', ')+(W?'.':'. Sin pronóstico para hoy: calculado con cielo despejado.');
+function headline(){windows();if(view==='momentos')moments()}
+function dayData(r,t){
+  const s=D.sun,c=cond.cloud(t),h=k=>W?.[k]?n1(hourly(W[k],t,0),0):null,row=L=>L.filter(x=>x[1]!=null).map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]} <small>${x[2]||''}</small></dd></div>`).join('');
+  $('kh').textContent=hm(t);$('k').innerHTML=kpis(r);
+  $('k3').innerHTML=row([['Cielo',r.e>0?`<span class="w">${cloudWord(c)}</span>`:'<span class="w">de noche</span>'],['Temperatura',h('temp'),'°C'],['Humedad',h('rh'),'%'],['Nubes',h('cc'),'%'],['Ozono',Math.round(cond.ozone*1000),cond.ozd?'DU':'DU, promedio'],['Amanecer',s.up!=null?hm(s.up):null],['Mediodía solar',hm(s.top)],['Atardecer',s.dn!=null?hm(s.dn):null]]);
+  $('sub').hidden=!!W;
 }
 // Simulador
 const simCloud=n=>{const x=n/100;return x<=0?{f:0,cf:1}:{f:Math.min(1,x*1.5),cf:clamp(.75-.65*x,.1,1)}}; // 0 despejado, 100 muy cubierto
@@ -361,7 +365,7 @@ function simDraw(){
 }
 function simReset(){$('date').value=today.date;$('alt').value=P.alt;$('oz').value=Math.round((cond?.ozone||.3)*1000);$('cl').value=0;$('hm').value=60;$('aod').value='.1';$('t2').value=$('t').value}
 function recompute(){D=buildDay({...cond,facing:facing()});D.mx=maxS(D);D.sun=sunTimes();headline();render()}
-function render(){viewHoy();if(view==='tiempos')table();if(view==='reloj')clock();if(view==='sesiones')sesView();if(view==='simulador')simDraw()}
+function render(){viewHoy();if(view==='tiempos')table();if(view==='momentos')moments();if(view==='reloj')clock();if(view==='sesiones')sesView();if(view==='simulador')simDraw()}
 let run=0;
 async function load(jump=true){
   const id=++run;today=localDay(P.tz);save();fillCities();for(const e of document.querySelectorAll('.cn'))e.textContent=P.name;
@@ -373,7 +377,7 @@ async function load(jump=true){
   const w=await weather(P,today.date);if(id===run)apply(w);
   if(w?.live){$('otra').hidden=$('ql').hidden=false;$('gps').hidden=!(navigator.geolocation&&!window.claude)}
 }
-function go(){const h=location.hash.slice(1);view=['hoy','sesiones','simulador','reloj','graficos','tiempos','datos'].includes(h)?h:'hoy';
+function go(){const h=location.hash.slice(1);view=['hoy','sesiones','momentos','simulador','reloj','graficos','tiempos','datos'].includes(h)?h:'hoy';
   for(const e of document.querySelectorAll('[data-v]'))e.hidden=e.dataset.v!==view;
   for(const a of $('nav').children)a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(D.length)render()}
 
@@ -392,8 +396,10 @@ for(const i of['ft','tan','area','dose','ui','lim','mg','bed','wake','sup'])$(i)
 $('face').addEventListener('change',()=>{save();recompute();simCalc()});
 $('hl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;sel=sel===i?null:i;clock();$('hl').querySelector(`[data-i="${i}"]`).focus()}});
 const px=e=>e.clientX-e.currentTarget.getBoundingClientRect().left;
-for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]]){for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{hov[id]=$(id)._x?.(px(e));f()});$(id).addEventListener('pointerleave',()=>{hov[id]=null;f()})}
-for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{$('t').value=$(id)._t(px(e));viewHoy()});
+// Los gráficos responden al clic o al toque, y a arrastrar con el botón apretado; pasar el mouse no cambia nada
+function press(id,f){const el=$(id);el.style.cursor='pointer';el.addEventListener('pointerdown',e=>{if(e.button)return;f(px(e));try{el.setPointerCapture(e.pointerId)}catch{}});el.addEventListener('pointermove',e=>{if(e.buttons&1)f(px(e))})}
+for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]])press(id,x=>{hov[id]=$(id)._x?.(x);f()});
+for(const id of['st',...ALL.map(k=>'g'+k)])press(id,x=>{const t=$(id)._t?.(x);if(t!=null){$('t').value=t;viewHoy()}});
 $('s0').addEventListener('click',()=>{const n=localDay(P.tz);store.set(VIVO,{ms:Date.now(),date:n.date,t:n.min,face:$('face').value,area:+$('area').value,med:med()});sesView()});
 $('s1').addEventListener('click',()=>{const n=localDay(P.tz).min;openForm({date:today.date,t:Math.max(0,Math.floor((n-30)/5)*5),m:Math.min(20,n)});sesView()});
 $('lend').addEventListener('click',()=>{const v=vivo();openForm({date:v.date,t:v.t,m:clamp(Math.round((Date.now()-v.ms)/6e4),1,720),face:v.face,area:v.area,place:v.place});sesView()});
@@ -420,4 +426,4 @@ let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D
 if(window.claude)$('bk').hidden=true;
 else if(location.protocol==='https:')document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-192.png">');
 go();load().then(fixWalk);tick();
-setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy'){today=localDay(P.tz);headline();now();goal();moments()}if(view==='reloj')clock()}},3e5);
+setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy'){now();goal()}if(view==='momentos')moments();if(view==='reloj')clock()}},3e5);
