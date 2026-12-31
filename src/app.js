@@ -118,26 +118,26 @@ function drawChart(id,k){
   const line=V=>{let d='',pen=0;D.forEach((r,j)=>{if(r.t<a||r.t>z||V[j]==null){pen=0;return}d+=(pen?'L':'M')+X(r.t).toFixed(1)+','+Y(V[j]).toFixed(1);pen=1});return d};
   let o=win.map(q=>`<rect x="${X(q[0])}" y="${top}" width="${X(q[1])-X(q[0])}" height="${b-top}" fill="#ffcf24" opacity=".35"/>`).join('');
   o+=`<path d="M${l} ${b}H${w}" stroke="var(--line)"/><text x="0" y="${top+7}">${n1(mx/1.05,mx<1?2:mx<10?1:0)}</text><text x="0" y="${b}">0</text><path d="${line(R)}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="${line(V)}" fill="none" stroke="var(--${c})" stroke-width="2"/>`;
-  if(k==='q'&&mx>qref())o+=`<path d="M${l} ${Y(qref())}H${w}" stroke="var(--gr)" stroke-width="1.5"/>`;
+  if(k==='q'&&mx>qref())o+=`<path d="M${l} ${Y(qref())}H${w}" stroke="var(--ir)" stroke-width="1.5"/>`;
   const st=w<500?240:120;for(let t=Math.ceil(a/st)*st;t<=z;t+=st)o+=`<text x="${X(t)}" y="104" text-anchor="middle">${hm(t)}</text>`;
   const t=T(),v=V[t/5];if(t>=a&&t<=z){o+=`<path d="M${X(t)} ${top}V${b}" stroke="var(--ink)"/>`;if(v!=null)o+=`<circle cx="${X(t)}" cy="${Y(v)}" r="5" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`}
   s.innerHTML=o;s._t=px=>Math.round(clamp(a+(px-l)/(w-l-4)*(z-a),a,z)/5)*5;
   $(id+'v').textContent=hm(t)+': '+(v==null?'sol muy bajo':n1(v,dg)+(u?' '+u:''));
 }
 
-// Franja del día: alto = infrarrojo que llega; verde = IR/UV sobre el promedio, más intenso cuanto mayor
+// Franja del día: alto = infrarrojo que llega; rojo = IR/UV sobre el promedio, más intenso cuanto mayor
 // Promedio anual despejado en Buenos Aires según la posición de la piel
 const qref=()=>({0:6,1:8.3,2:6.3})[$('face').value]??8.3,ratio=r=>r.e>=5?rat(r.ir,r.uv)??0:0,green=q=>clamp(.35+.65*Math.log(q/qref())/Math.log(3),.35,1);
 function strip(){
   const s=$('st'),w=s.clientWidth;if(!w)return;
   const X=t=>8+t/1435*(w-16),mx=Math.max(1,...D.map(r=>r.ir)),bw=(w-16)/144;let o='';
-  for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>qref()?'gr':'line'})"${q>qref()?` opacity="${green(q).toFixed(2)}"`:''}/>`}
+  for(const r of D)if(r.t%10===0&&r.ir>0){const q=ratio(r),h=Math.max(2,r.ir/mx*28);o+=`<rect x="${X(r.t)}" y="${30-h}" width="${Math.max(1,bw-1)}" height="${h}" fill="var(--${q>qref()?'ir':'line'})"${q>qref()?` opacity="${green(q).toFixed(2)}"`:''}/>`}
   for(const t of[D.sun.up,D.sun.top,D.sun.dn])if(t!=null)o+=`<path d="M${X(t)} 2V31" stroke="var(--mut)" stroke-dasharray="1 3"/>`;
   for(let t=0;t<1440;t+=w<500?360:180)o+=`<text x="${X(t)}" y="44" text-anchor="${t?'middle':'start'}">${hm(t)}</text>`;
   s.innerHTML=o;s._t=px=>Math.round(clamp((px-8)/(w-16)*1435,0,1435)/5)*5;
   const R=[];let c=null;for(const r of D){if(ratio(r)>qref())c?c[1]=r.t:R.push(c=[r.t,r.t]);else c=null}
   const L=R.filter(x=>x[1]-x[0]>=10).map(x=>hm(x[0])+' a '+hm(x[1]));
-  $('stn').textContent=(L.length?`En verde, IR/UV mayor a ${n1(qref())}: ${L.join(' y ')}. `:`Hoy el IR/UV no supera ${n1(qref())} en ningún momento. `)+'Barra más alta, más infrarrojo.';
+  $('stn').textContent=(L.length?`En rojo, de ${L.join(' y de ')}: el IR/UV está alto o muy alto. `:'Hoy el IR/UV no llega a alto en ningún momento, por eso no hay barras rojas. ')+'Cuanto más alta la barra, más infrarrojo.';
 }
 
 // Amanecer, atardecer (borde superior del sol) y mediodía solar, en minutos locales
@@ -196,13 +196,11 @@ const irMin=(D,t)=>at(D,t,'ir')*.06;
 // ---- Vistas
 const T=()=>+$('t').value;
 const kpis=(r,extra=[])=>[['Infrarrojo A',n1(r.ir),'mW/cm²'],['UVA',n1(r.uva,2),'mW/cm²'],['UVB',n1(r.uvb,3),'mW/cm²'],['Índice UV',n1(r.uvi),''],['IR/UV',r.e<5?'–':n1(rat(r.ir,r.uv)??0),''],['Rojo/azul',r.e<5?'–':n1(rat(r.red,r.blue)??0,2),''],...extra].map(k=>`<div><dt>${k[0]}</dt><dd>${k[1]} <small>${k[2]}</small></dd></div>`).join('');
-const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
-function sky(e,c){const n='#1b2350',d='#ff9d5c',y='#ffcf24';let k=e<=-6?n:e<4?mix(n,d,clamp((e+6)/10,0,1)):e<25?mix(d,y,(e-4)/21):y;if(e>0)k=mix(k,'#cfd3d6',c.f*(1-c.cf)*.95);const s=$('hd').style;s.setProperty('--sky',k);const L=[1,3,5].reduce((a,i,j)=>a+parseInt(k.substr(i,2),16)*[.299,.587,.114][j],0);s.setProperty('--si',L>125?'#1d1708':'#fff7e0')}
 const maxS=D=>Math.max(...D.map(r=>r.c.S?Math.max(...r.c.S.slice(0,66)):0));
 function viewHoy(){
-  const t=T(),r=D[t/5];$('clock').textContent=hm(t);sky(r.e,cond.cloud(t));
+  const t=T(),r=D[t/5];$('clock').textContent=hm(t);
   if(view==='hoy'){drawSpec('sp','spn',D,t,r.c.S,'cielo despejado',D.mx);
-    strip();$('k').innerHTML=kpis(r);HOY.forEach(k=>drawChart('h'+k,k));goal();moments()}
+    now();strip();$('k').innerHTML=kpis(r);$('kh').textContent=hm(t);HOY.forEach(k=>drawChart('h'+k,k));goal();moments()}
   if(view==='graficos')ALL.forEach(k=>drawChart('g'+k,k));
 }
 // ---- Sesiones: se guardan los datos de entrada y el resultado, para poder recalcular
@@ -306,6 +304,29 @@ function windows(){
   return L;
 }
 const cloudWord=c=>{const x=c.f*(1-c.cf);return x<.06?'despejado':x<.2?'algunas nubes':x<.42?'parcialmente nublado':x<.7?'nublado':'muy nublado'};
+// Lo principal: nivel de UV y de IR/UV en este momento, y qué conviene hacer
+const LV=['Muy bajo','Bajo','Medio','Alto','Muy alto'],lvl=(v,c)=>c.filter(x=>v>=x).length;
+const uvL=v=>lvl(v,[1,3,6,8]),qL=q=>q>qref()?q>1.8*qref()?4:3:lvl(q/qref(),[.6,.8]);
+function advice(r,t){
+  const g=num('dose',1,500,30),left=g-total(today.date).ir,L=num('lim',1,99,99),q=ratio(r),mg=num('mg',5,180,30),m=Math.round(morning(today.date));
+  const next=D.find(x=>x.t>t&&ratio(x)>qref()&&x.uvi<=L),wait=next?` El IR/UV sube a alto a las ${hm(next.t)}.`:'';
+  if(r.e<=0){const bed=tm('bed','23:30'),on=mod(t-bed+180)<180;return on?'Bajá las luces: en menos de 3 horas te dormís.':D.sun.up!=null&&t<D.sun.up?`Todavía no hay sol. Amanece a las ${hm(D.sun.up)}.`:'Ya no hay sol. Mañana hay otra oportunidad.'}
+  if(r.uvi>L)return`El UV está arriba del máximo que elegiste.${wait}`;
+  if(t<600&&m<mg)return`Buen momento para la luz de mañana: te faltan ${mg-m} minutos.`;
+  if(left<=0)return'Ya cumpliste tu meta de infrarrojo de hoy.';
+  const k=minsTo(D,t,left,irMin);
+  if(q>qref())return'Buen momento para sumar infrarrojo'+(k?`: ${k} minutos al sol completan tu meta.`:', aunque hoy no llegás a completar la meta.');
+  const top=Math.max(...D.map(x=>x.uvb));
+  if(r.uvi>=3&&r.uvb>=.85*top){const u=num('ui',100,50000,8000),n=minsTo(D,t,u,uiMin);return`Buen momento para vitamina D${n?`: ${n} minutos para ${n1(u,0)} UI`:''}.${wait}`}
+  return next?`Para infrarrojo con menos UV, esperá a las ${hm(next.t)}.`:k?`Hoy el IR/UV ya no sube a alto. Desde ahora, ${k} minutos al sol completan tu meta.`:'Hoy ya no llegás a completar tu meta de infrarrojo.';
+}
+function now(){
+  const t=clamp(Math.floor(localDay(P.tz).min/5)*5,0,1435),r=D[t/5],q=ratio(r);
+  const tile=(n,i,txt)=>`<div class="tile"><h2>${n}</h2><b>${i<0?txt:LV[i]}</b><span class="mt" aria-hidden="true">${LV.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</span><span>${i<0?'':txt}</span></div>`;
+  $('nh').textContent=`Ahora, ${hm(t)}`;
+  $('nt').innerHTML=tile('Nivel UV',r.e>0?uvL(r.uvi):-1,r.e>0?`Índice ${n1(r.uvi)}`:'Sin sol')+tile('Ratio IR/UV',q>0?qL(q):-1,q>0?`${n1(q)}, promedio ${n1(qref())}`:r.e>0?'Sol muy bajo':'Sin sol');
+  $('nd').textContent=advice(r,t);
+}
 function headline(){
   const L=windows(),okr=D.filter(r=>r.e>=5&&r.uvi<=L),nowT=Math.floor(today.min/5)*5,left=okr.filter(r=>r.t>=nowT),use=left.length?left:okr,h=$('h');
   if(!use.length){h.textContent='Hoy el sol casi no sale en '+P.name;$('sub').textContent='';return}
@@ -347,7 +368,7 @@ async function load(jump=true){
     $('src').textContent=!w?'No hay pronóstico disponible para hoy en esta ciudad, así que se muestra un cielo despejado.':(w.live?'Pronóstico en vivo de Open-Meteo y Copernicus (CAMS).':`Pronóstico de Copernicus (CAMS) guardado el ${new Date(w.emitido).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}. Esta vista no puede consultar internet: no trae temperatura ni humedad, y las nubes se deducen de cuánto frenan el UV.`)};
   if(!cond||cond.name!==P.name)apply(null);
   const w=await weather(P,today.date);if(id===run)apply(w);
-  if(w?.live){$('ql').hidden=false;$('gps').hidden=!(navigator.geolocation&&!window.claude)}
+  if(w?.live){$('otra').hidden=$('ql').hidden=false;$('gps').hidden=!(navigator.geolocation&&!window.claude)}
 }
 function go(){const h=location.hash.slice(1);view=['hoy','sesiones','simulador','reloj','graficos','tiempos','datos'].includes(h)?h:'hoy';
   for(const e of document.querySelectorAll('[data-v]'))e.hidden=e.dataset.v!==view;
@@ -396,4 +417,4 @@ let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D
 if(window.claude)$('bk').hidden=true;
 else if(location.protocol==='https:')document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-192.png">');
 go();load().then(fixWalk);tick();
-setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy')moments();if(view==='reloj')clock()}},3e5);
+setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy'){today=localDay(P.tz);headline();now();goal();moments()}if(view==='reloj')clock()}},3e5);
