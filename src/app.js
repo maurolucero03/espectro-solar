@@ -15,7 +15,7 @@ function buildDay(p){ // p:{lat,lon,alt,tz,date,ozone,water(t),aod(t),cloud(t),f
   for(let t=0;t<1440;t+=5){
     const e=sunPos(mid+t*6e4-o,p.lat,p.lon),r={t,e,...ZERO,c:ZERO};
     if(e>0){const a={alt:p.alt,ozone:p.ozone,water:p.water(t),aod:p.aod(t),doy},c=p.cloud(t);
-      const H=spectrum(e,{...a,facing:false}),S=p.facing?spectrum(e,{...a,facing:true}):H;
+      const H=spectrum(e,{...a,facing:false}),S=p.facing?spectrum(e,{...a,facing:p.facing}):H;
       r.c=measure(S,H);Object.assign(r,c.f>0?measure(cloudy(S,H,e,c,p.facing),cloudy(H,H,e,c,false)):r.c)}
     D.push(r)}
   return D;
@@ -235,38 +235,46 @@ function goal(){
   bars('b7',7);
 }
 const cache={};
-async function dayFor(date,face){ // el día calculado con el clima de esa fecha
+async function dayFor(date,face,place){ // el día calculado con el clima de esa fecha
   const key=P.name+date;
   if(date===today.date&&W)cache[key]={w:W,c:cond};
   cache[key]??=await(async()=>{const w=await weather(P,date);return{w,c:conditions(P,date,w)}})();
   const{w,c}=cache[key];if(!w)delete cache[key];
-  return{D:buildDay({...c,facing:{0:false,1:true,2:'walk'}[face]}),w};
+  return{D:buildDay({...c,facing:place==='abierta'?'shade':place==='arbol'?false:{0:false,1:true,2:'walk'}[face]}),w};
 }
 const SCREEN=.4; // con protector: UV que llega a la piel, aproximado
-function sessionOf(D,x){let ir=0,uv=0,ui=0;for(let j=0;j<x.m&&x.t+j<1439;j++){ir+=at(D,x.t+j,'ir')*.06;uv+=at(D,x.t+j,'ery')*60;ui+=uiMin(D,x.t+j,x.area,x.med)}const k=x.fps?SCREEN:1;return{ir,uv:uv*k,ui:ui*k}}
-let draft=null,dr=0,live=null;
-const formIn=()=>{const[h,m]=($('st0').value||'12:00').split(':').map(Number);return{date:$('sd').value,t:h*60+m,m:Math.round(num('sm',1,720,20)),face:$('sf').value,area:+$('sa').value,fps:$('sp0').value==='1',ft:+$('ft').value,tan:+$('tan').value,med:med()}};
+function sessionOf(D,x){let ir=0,uv=0,ui=0;for(let j=0;j<x.m&&x.t+j<1439;j++){ir+=at(D,x.t+j,'ir')*.06;uv+=at(D,x.t+j,'ery')*60;ui+=uiMin(D,x.t+j,x.area,x.med)}const k=(x.fps?SCREEN:1)*(x.place==='arbol'?1/3:1);if(x.place==='arbol')ir=0;return{ir,uv:uv*k,ui:ui*k}}
+// Hasta el 31/12/2026 "Caminando" se calculaba como de frente al sol: rehace las sesiones guardadas así
+async function fixWalk(){
+  for(const x of sesiones().filter(x=>x.face==='2'&&!x.place&&x.city===P.name)){
+    const{D:Q,w}=await dayFor(x.date,'2','sol');if(!w)continue;
+    const s=sessionOf(Q,x),S=sesiones(),y=S.find(z=>z.id===x.id);if(!y)continue;
+    Object.assign(y,{ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui),place:'sol'});store.set(SES,S);render();
+  }
+}
+let draft=null,dr=0;
+const formIn=()=>{const[h,m]=($('st0').value||'12:00').split(':').map(Number);return{date:$('sd').value,t:h*60+m,m:Math.round(num('sm',1,720,20)),face:$('sf').value,area:+$('sa').value,fps:$('sp0').value==='1',place:$('spl').value,ft:+$('ft').value,tan:+$('tan').value,med:med()}};
 async function preview(){
-  const id=++dr,x=formIn();draft=null;$('sok').disabled=true;
+  const id=++dr,x=formIn();$('sf').disabled=x.place!=='sol';draft=null;$('sok').disabled=true;
   const now=localDay(P.tz);
   if(!/^\d{4}-\d\d-\d\d$/.test(x.date)||x.date>now.date||(x.date===now.date&&x.t+x.m>now.min+1)){$('sr').innerHTML='<p>Esa sesión todavía no terminó. Revisá la fecha, la hora o los minutos.</p>';return}
   if(x.date<dayAdd(now.date,-90)){$('sr').innerHTML='<p>Solo puedo buscar el cielo de los últimos 90 días.</p>';return}
   $('sr').innerHTML='<p>Buscando el sol y las nubes de esa hora…</p>';
-  const{D:Q,w}=await dayFor(x.date,x.face);if(id!==dr)return;
+  const{D:Q,w}=await dayFor(x.date,x.face,x.place);if(id!==dr)return;
   const s=sessionOf(Q,x);draft={id:Date.now().toString(36),...x,city:P.name,lat:P.lat,lon:P.lon,alt:P.alt,ir:+s.ir.toFixed(2),uv:+s.uv.toFixed(1),ui:Math.round(s.ui),wx:w?(w.live?'vivo':'guardado'):'despejado'};
   $('sr').innerHTML=dose(draft)+(w?'':'<p class="s">No conseguí el clima de ese día: está calculado con cielo despejado, así que puede dar de más.</p>');$('sok').disabled=false;
 }
-const dose=x=>`<dl><div><dt>Infrarrojo</dt><dd>${n1(x.ir)} <small>J/cm²</small></dd></div><div><dt>UV</dt><dd>${n1(x.uv/100,2)} <small>SED</small></dd></div><div><dt>De lo que enrojece tu piel</dt><dd>${n1(x.uv/(x.med||med())*100,0)} <small>%</small></dd></div><div><dt>Vitamina D</dt><dd>${n1(x.ui,0)} <small>UI</small></dd></div></dl>`;
+const dose=x=>`<dl><div><dt>Infrarrojo</dt><dd>${x.place==='arbol'?'<small>sin estimar</small>':`${n1(x.ir)} <small>J/cm²</small>`}</dd></div><div><dt>UV</dt><dd>${n1(x.uv/100,2)} <small>SED</small></dd></div><div><dt>De lo que enrojece tu piel</dt><dd>${n1(x.uv/(x.med||med())*100,0)} <small>%</small></dd></div><div><dt>Vitamina D</dt><dd>${n1(x.ui,0)} <small>UI</small></dd></div></dl>`;
 function openForm(x){
-  $('sform').hidden=false;$('sd').max=today.date;$('sd').min=dayAdd(today.date,-90);$('sd').value=x.date;$('st0').value=hm(x.t);$('sm').value=x.m;$('sf').value=x.face??$('face').value;{const a=x.area??+$('area').value;$('sa').value=[...$('sa').options].find(o=>+o.value===a)?.value??$('area').value}$('sp0').value=x.fps?'1':'0';preview();
+  $('sform').hidden=false;$('sd').max=today.date;$('sd').min=dayAdd(today.date,-90);$('sd').value=x.date;$('st0').value=hm(x.t);$('sm').value=x.m;$('sf').value=x.face??$('face').value;{const a=x.area??+$('area').value;$('sa').value=[...$('sa').options].find(o=>+o.value===a)?.value??$('area').value}$('sp0').value=x.fps?'1':'0';$('spl').value=x.place||'sol';preview();
 }
 function closeForm(){$('sform').hidden=true;draft=null;dr++}
 const vivo=()=>store.get(VIVO,null);
 function sesView(){
   const v=vivo(),S=sesiones().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.t-a.t);
-  $('sask').hidden=!!v||!$('sform').hidden;$('slive').hidden=!v||!$('sform').hidden;if(v)tick(true);
+  $('sask').hidden=!!v||!$('sform').hidden;$('slive').hidden=!v||!$('sform').hidden;if(v){$('lpl').value=v.place||'sol';tick(true)}
   bars('b14',14);blood();
-  $('sl').innerHTML=S.slice(0,60).map(x=>`<li><b>${fecha(x.date)}, ${hm(x.t)}</b><span>${x.m} min${x.city?', '+esc(x.city):''}${x.wx==='despejado'?', sin dato de nubes':''}</span><span>${n1(x.ir,0)} J/cm² de IR · ${n1(x.uv/100,2)} SED · ${n1(x.ui,0)} UI</span><button type="button" data-del="${esc(x.id)}" aria-label="Borrar la sesión del ${fecha(x.date)}, ${hm(x.t)}">Borrar</button></li>`).join('')||'<li>Todavía no hay sesiones. La primera aparece acá.</li>';
+  $('sl').innerHTML=S.slice(0,60).map(x=>`<li><b>${fecha(x.date)}, ${hm(x.t)}</b><span>${x.m} min${x.city?', '+esc(x.city):''}${x.place==='abierta'?', sombra abierta':x.place==='arbol'?', bajo un árbol':''}${x.wx==='despejado'?', sin dato de nubes':''}</span><span>${x.place==='arbol'?'IR sin estimar':n1(x.ir,0)+' J/cm² de IR'} · ${n1(x.uv/100,2)} SED · ${n1(x.ui,0)} UI</span><button type="button" data-del="${esc(x.id)}" aria-label="Borrar la sesión del ${fecha(x.date)}, ${hm(x.t)}">Borrar</button></li>`).join('')||'<li>Todavía no hay sesiones. La primera aparece acá.</li>';
 }
 // ---- Vitamina D en sangre (modelo en vitd-sangre.js). Usa SED, piel y MED de cada sesión, no las UI.
 const ANA='solar-analiticas',dia=d=>Date.parse(d+'T00:00Z')/864e5,labs=()=>store.get(ANA,[]).sort((a,b)=>b.date.localeCompare(a.date));
@@ -284,7 +292,7 @@ async function tick(full){
   const v=vivo();$('run').hidden=!v;if(!v)return;
   const s=Math.max(0,Math.floor((Date.now()-v.ms)/1000)),c=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   $('run').textContent=`Sesión en curso, ${c}`;if(view!=='sesiones')return;$('lc').textContent=c;
-  if(full||s%10===0){const k=v.date+v.face+(W?1:0);if(ld?.k!==k)ld={k,...await dayFor(v.date,v.face)};$('ls').innerHTML=dose({...sessionOf(ld.D,{...v,m:Math.max(1,Math.floor(s/60))}),med:v.med})}
+  if(full||s%10===0){const k=v.date+v.face+v.place+(W?1:0);if(ld?.k!==k)ld={k,...await dayFor(v.date,v.face,v.place)};$('ls').innerHTML=dose({...sessionOf(ld.D,{...v,m:Math.max(1,Math.floor(s/60))}),med:v.med,place:v.place})}
 }
 function table(){
   const g=num('dose',1,500,30),u=num('ui',100,50000,8000),R=[];
@@ -364,11 +372,12 @@ for(const[id,f]of[['sp',viewHoy],['sp2',simDraw]]){for(const v of['pointermove',
 for(const id of['st',...HOY.map(k=>'h'+k),...ALL.map(k=>'g'+k)])for(const v of['pointermove','pointerdown'])$(id).addEventListener(v,e=>{$('t').value=$(id)._t(px(e));viewHoy()});
 $('s0').addEventListener('click',()=>{const n=localDay(P.tz);store.set(VIVO,{ms:Date.now(),date:n.date,t:n.min,face:$('face').value,area:+$('area').value,med:med()});sesView()});
 $('s1').addEventListener('click',()=>{const n=localDay(P.tz).min;openForm({date:today.date,t:Math.max(0,Math.floor((n-30)/5)*5),m:Math.min(20,n)});sesView()});
-$('lend').addEventListener('click',()=>{const v=vivo();openForm({date:v.date,t:v.t,m:clamp(Math.round((Date.now()-v.ms)/6e4),1,720),face:v.face,area:v.area});sesView()});
+$('lend').addEventListener('click',()=>{const v=vivo();openForm({date:v.date,t:v.t,m:clamp(Math.round((Date.now()-v.ms)/6e4),1,720),face:v.face,area:v.area,place:v.place});sesView()});
+$('lpl').addEventListener('change',()=>{const v=vivo();if(v){v.place=$('lpl').value;store.set(VIVO,v);tick(true)}});
 $('lno').addEventListener('click',()=>{store.set(VIVO,null);tick();sesView()});
 $('sno').addEventListener('click',()=>{closeForm();sesView()});
 $('sform').addEventListener('submit',e=>{e.preventDefault();if(!draft)return;const S=sesiones();S.push(draft);store.set(SES,S);store.set(VIVO,null);closeForm();tick();sesView();$('sl').scrollIntoView({block:'nearest'})});
-for(const i of['sd','st0','sm','sf','sa','sp0'])$(i).addEventListener('change',preview);
+for(const i of['sd','st0','sm','sf','sa','sp0','spl'])$(i).addEventListener('change',preview);
 let gone=null;
 $('sl').addEventListener('click',e=>{const id=e.target.dataset?.del;if(!id)return;const S=sesiones(),i=S.findIndex(x=>x.id===id);if(i<0)return;gone=S.splice(i,1)[0];store.set(SES,S);sesView();$('back').hidden=false});
 $('back').addEventListener('click',()=>{if(gone){const S=sesiones();S.push(gone);store.set(SES,S);gone=null}$('back').hidden=true;sesView()});
@@ -386,5 +395,5 @@ addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lw){lw=innerWidth;if(D.length)render()}});ro.observe(document.body);
 if(window.claude)$('bk').hidden=true;
 else if(location.protocol==='https:')document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-192.png">');
-go();load();tick();
+go();load().then(fixWalk);tick();
 setInterval(()=>{if(localDay(P.tz).date!==today.date)load();else if(D.length){if(view==='hoy')moments();if(view==='reloj')clock()}},3e5);

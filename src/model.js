@@ -53,6 +53,7 @@ function spectrum(elev,o){
     const Ir=k*(1-Tr**.95)*.5,Ia=k*Tr**1.5*(1-Ts)*Fs;
     const Is=(Ir+Ia+(Id*cz+Ir+Ia)*rs*g/(1-rs*g))*cs,gh=Id*cz+Is;
     if(!o.facing)return gh;
+    if(o.facing==='shade')return Is; // sombra abierta: solo la difusa del cielo
     if(o.facing==='walk')return Id*Math.sqrt(1-cz*cz)/Math.PI+(Is+gh*g)/2; // piel vertical, promedio girando
     const Ai=Id/E,Rb=1/Math.max(cz,.01745),v=(1+cz)/2; // Hay-Davies
     return Id+Is*(Ai*Rb+(1-Ai)*v)+gh*g*(1-cz)/2;
@@ -87,6 +88,6 @@ function cloudT(w,cf,kf=1){
 // Mezcla cielo despejado y nublado. Con el sol tapado toda la luz es difusa: orientarse casi no cambia.
 function cloudy(clear,clearH,elev,c,facing,albedo=.2){
   if(!c.f||elev<=0)return clear;
-  const cz=sind(elev),geo=facing==='walk'?(1+albedo)/2:facing?(1+cz)/2+albedo*(1-cz)/2:1;
+  const cz=sind(elev),geo=facing==='shade'?1:facing==='walk'?(1+albedo)/2:facing?(1+cz)/2+albedo*(1-cz)/2:1;
   return clear.map((v,i)=>(1-c.f)*v+c.f*clearH[i]*cloudT(WL[i],c.cf)*geo);
 }
